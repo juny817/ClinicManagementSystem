@@ -8,6 +8,6 @@ package entity;
  *
  * @author ng jun yong
  */
-public class Patient extends User {
+public class Patient {
     
 }
