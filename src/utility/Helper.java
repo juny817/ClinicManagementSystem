@@ -10,4 +10,27 @@ package utility;
  */
 public class Helper {
     
+    public static void displayTitle(){
+        System.out.println("\n==============================");
+        System.out.println("   Clinic Management System");
+        System.out.println("==============================");
+    }
+    
+    public static void displayExitMessage(){
+        System.out.println("\nThank you for using our system");
+        System.out.println("Exiting system");
+    }
+    
+    public static void displayInvalidChoiceMessage(){
+        System.out.println("Invalid choice, please try again");
+    }
+    
+    public static void displayCancelledMessage(){
+        System.out.println("Cancelled");
+    }
+    
+    public static void displaySuccessfulMessage(){
+        System.out.println("Successful");
+    }
+    
 }

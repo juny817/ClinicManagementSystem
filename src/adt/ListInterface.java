@@ -7,7 +7,18 @@ package adt;
 /**
  *
  * @author ng jun yong
+ * @param <T>
  */
-public interface ListInterface {
-    
+public interface ListInterface<T> {
+    public boolean add(T newEntry);
+    public boolean insert(int index, T newEntry);
+    public T remove(int index);
+    public void clear();
+    public boolean replace(int index, T newEntry);
+    public T getEntry(int index);
+    public boolean contains(T anEntry);
+    public int getNumberOfEntries();
+    public boolean isEmpty();
+    public boolean isFull();
+    public int size();
 }
