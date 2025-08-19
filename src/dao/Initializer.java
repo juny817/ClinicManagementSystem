@@ -38,48 +38,94 @@ public class Initializer {
         return pList;
     }
     
-    public static QueueInterface<Appointment> initializeAppointments(ListInterface<Patient> patients) {
+    public static QueueInterface<Appointment> initializeMedicalAppointments(ListInterface<Patient> patients) {
         QueueInterface<Appointment> appointmentQueue = new CircularLinkedQueue<>();
 
         appointmentQueue.enqueue(new Appointment("A20250815-0001", patients.getEntry(0), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("09:00"),
-                AppointmentType.BOOKING, "Fever", LocalDate.parse("2025-08-25")));
+                AppointmentType.MEDICAL, "Fever", LocalDate.parse("2025-08-25")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0002", patients.getEntry(1), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("09:30"),
-                AppointmentType.WALK_IN, "Headache", LocalDate.parse("2025-08-24")));
+                AppointmentType.MEDICAL, "Headache", LocalDate.parse("2025-08-24")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0003", patients.getEntry(2), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("10:00"),
-                AppointmentType.BOOKING, "Back Pain", LocalDate.parse("2025-08-23")));
+                AppointmentType.MEDICAL, "Back Pain", LocalDate.parse("2025-08-23")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0004", patients.getEntry(3), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("10:30"),
-                AppointmentType.WALK_IN, "Cough", LocalDate.parse("2025-08-25")));
+                AppointmentType.MEDICAL, "Cough", LocalDate.parse("2025-08-25")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0005", patients.getEntry(4), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("11:00"),
-                AppointmentType.BOOKING, "Checkup", LocalDate.parse("2025-08-24")));
+                AppointmentType.MEDICAL, "Checkup", LocalDate.parse("2025-08-24")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0006", patients.getEntry(5), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("11:30"),
-                AppointmentType.WALK_IN,"Flu", LocalDate.parse("2025-08-23")));
+                AppointmentType.MEDICAL,"Flu", LocalDate.parse("2025-08-23")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0007", patients.getEntry(6), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("12:00"),
-                AppointmentType.BOOKING, "Diabetes Follow-up", LocalDate.parse("2025-08-25")));
+                AppointmentType.MEDICAL, "Diabetes Follow-up", LocalDate.parse("2025-08-25")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0008", patients.getEntry(7), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("12:30"),
-                AppointmentType.WALK_IN, "Injury", LocalDate.parse("2025-08-24")));
+                AppointmentType.MEDICAL, "Injury", LocalDate.parse("2025-08-24")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0009", patients.getEntry(8), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("14:00"),
-                AppointmentType.BOOKING,  "Allergy", LocalDate.parse("2025-08-23")));
+                AppointmentType.MEDICAL,  "Allergy", LocalDate.parse("2025-08-23")));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0010", patients.getEntry(9), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("14:30"),
-                AppointmentType.WALK_IN, "Blood Test", LocalDate.parse("2025-08-25")));
+                AppointmentType.MEDICAL, "Blood Test", LocalDate.parse("2025-08-25")));
+
+        return appointmentQueue;
+    }
+    
+    public static QueueInterface<Appointment> initializeConsultationAppointments(ListInterface<Patient> patients) {
+        QueueInterface<Appointment> appointmentQueue = new CircularLinkedQueue<>();
+
+        appointmentQueue.enqueue(new Appointment("A20250907-0001", patients.getEntry(0), 
+        LocalDate.parse("2025-09-07"), LocalTime.parse("13:30"),
+        AppointmentType.CONSULTATION, "General Health Consultation", LocalDate.parse("2025-09-05")));
+
+        appointmentQueue.enqueue(new Appointment("A20250902-0002", patients.getEntry(1), 
+                LocalDate.parse("2025-09-02"), LocalTime.parse("16:00"),
+                AppointmentType.CONSULTATION, "Medication Review", LocalDate.parse("2025-08-30")));
+
+        appointmentQueue.enqueue(new Appointment("A20250901-0003", patients.getEntry(2), 
+                LocalDate.parse("2025-09-01"), LocalTime.parse("15:00"),
+                AppointmentType.CONSULTATION, "Chronic Back Pain Follow-up", LocalDate.parse("2025-08-31")));
+
+        appointmentQueue.enqueue(new Appointment("A20250904-0004", patients.getEntry(3), 
+                LocalDate.parse("2025-09-04"), LocalTime.parse("11:30"),
+                AppointmentType.CONSULTATION, "Post-Treatment Consultation", LocalDate.parse("2025-09-02")));
+
+        appointmentQueue.enqueue(new Appointment("A20250907-0005", patients.getEntry(4), 
+                LocalDate.parse("2025-09-07"), LocalTime.parse("15:00"),
+                AppointmentType.CONSULTATION, "Routine Check-up", LocalDate.parse("2025-09-05")));
+
+        appointmentQueue.enqueue(new Appointment("A20250907-0006", patients.getEntry(5), 
+                LocalDate.parse("2025-09-07"), LocalTime.parse("13:00"),
+                AppointmentType.CONSULTATION, "Nutrition & Diet Advice", LocalDate.parse("2025-09-06")));
+
+        appointmentQueue.enqueue(new Appointment("A20250905-0007", patients.getEntry(6), 
+                LocalDate.parse("2025-09-05"), LocalTime.parse("09:00"),
+                AppointmentType.CONSULTATION, "Diabetes Management", LocalDate.parse("2025-09-03")));
+
+        appointmentQueue.enqueue(new Appointment("A20250901-0008", patients.getEntry(7), 
+                LocalDate.parse("2025-09-01"), LocalTime.parse("16:30"),
+                AppointmentType.CONSULTATION, "Recovery Progress Review", LocalDate.parse("2025-08-29")));
+
+        appointmentQueue.enqueue(new Appointment("A20250901-0009", patients.getEntry(8), 
+                LocalDate.parse("2025-09-01"), LocalTime.parse("12:00"),
+                AppointmentType.CONSULTATION, "Allergy Consultation", LocalDate.parse("2025-08-31")));
+
+        appointmentQueue.enqueue(new Appointment("A20250902-0010", patients.getEntry(9), 
+                LocalDate.parse("2025-09-02"), LocalTime.parse("09:30"),
+                AppointmentType.CONSULTATION, "Lab Results Discussion", LocalDate.parse("2025-08-31")));
 
         return appointmentQueue;
     }

@@ -42,12 +42,17 @@ public class CircularLinkedQueue<T> implements QueueInterface<T>{
     @Override
     public void enqueue(T newEntry){
         Node newNode = new Node(newEntry, null);
-        if (isEmpty()) {
+        if (isEmpty()) { // newNode point back to itself => newNode = lastNode
             newNode.next = newNode;
         }else{
-            newNode.next = lastNode.next;
+            // e.g. original: frontNode -> node2 -> lastNode -> frontNode
+            // newNode -> frontNode (lastNode.Next)
+            // lastNode.next -> newNode
+            // updated: frontNode -> node2 -> lastNode -> newNode
+            newNode.next = lastNode.next; 
             lastNode.next = newNode;
         }
+        // final: frontNode -> node2 -> node3(lastNode) -> lastNode(newNode)
         lastNode = newNode;
         count++;
     }
@@ -56,11 +61,14 @@ public class CircularLinkedQueue<T> implements QueueInterface<T>{
     public T dequeue(){
         T frontEntry = null;
         if (!isEmpty()) {
-            frontEntry = getFront();
-            if (lastNode.next == lastNode) {
+            frontEntry = getFront(); // frontEntry == lastNode.next.data == frontNode.data 
+            if (lastNode.next == lastNode) { // means only have one entry
                 lastNode.next = null;
             } else {
-                lastNode.next = lastNode.next.next;
+                // original frontNode = lastNode.next
+                // dequeue frontNode
+                // new frontNode = lastNode.next.next
+                lastNode.next = lastNode.next.next; 
             }
         }
         count--;
@@ -87,13 +95,13 @@ public class CircularLinkedQueue<T> implements QueueInterface<T>{
     }
 
     @Override
-    public String toString(int max) {
+    public String toString(int max) { // max -> maximum data want to retrieve
         String ouputString = "";
         if (!isEmpty()) {
-            Node temp = lastNode;
+            Node temp = lastNode; // temporary node
             int counter = 0;
             do {
-                ouputString += String.format("%-4s %s", (counter + 1)+ ". ", temp.next.data);
+                ouputString += String.format("%-4s %s", (counter + 1)+ ". ", temp.next.data); // frontdata = temp.next.data
                 temp = temp.next;
                 counter++;
             } while (temp != lastNode && counter < max);
@@ -107,7 +115,7 @@ public class CircularLinkedQueue<T> implements QueueInterface<T>{
     }
     
     @Override
-    public T[] toArray(T[] array){
+    public T[] toArray(T[] array){ // return queue entries as array
         if (!isEmpty()) {
             Node temp = lastNode;
             int counter = 0;

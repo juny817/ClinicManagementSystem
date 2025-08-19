@@ -14,8 +14,8 @@ import java.time.LocalTime;
 public class Appointment {
     
     public enum AppointmentType{
-        BOOKING,
-        WALK_IN
+        MEDICAL,
+        CONSULTATION
     }
     
 //    public enum AppointmentStatus{

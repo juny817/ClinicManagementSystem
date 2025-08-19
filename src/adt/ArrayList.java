@@ -178,6 +178,10 @@ public class ArrayList<T> implements ListInterface<T>, Serializable {
     
     private void removeGap(int index){
         // System.arraycopy(array, index + 1, array, index, numberOfEntries - index - 1);
+        // if numberOfEntries = 5, index = 3
+        // 1. array[3] = array[4]
+        // 2. array[4] = array[5]
+        // 3. i = 4, numberOfEntries - 1 = 4, stop here
         for (int i = index; i < numberOfEntries - 1; i++) {
             array[i] = array[i + 1];
         }
@@ -208,6 +212,4 @@ public class ArrayList<T> implements ListInterface<T>, Serializable {
         final ArrayList<T> other = (ArrayList<T>) obj;
         return Arrays.deepEquals(this.array, other.array);
     }
-    
-    
 }

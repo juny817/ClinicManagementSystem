@@ -12,6 +12,7 @@ import boundary.ClinicManagementSystemUI;
 import entity.Patient;
 import dao.Initializer;
 import entity.Appointment;
+import entity.Appointment.AppointmentType;
 import entity.Patient.BloodType;
 import entity.User.Gender;
 import java.time.LocalDate;
@@ -24,36 +25,38 @@ public class ClinicManagementSystem {
     
     private final ClinicManagementSystemUI systemUI = new ClinicManagementSystemUI();
     private ListInterface<Patient> patientList = new ArrayList<>();    
-    private QueueInterface<Appointment> appointmentQueue = new CircularLinkedQueue<>();
+    private QueueInterface<Appointment> medicalAppointmentQueue = new CircularLinkedQueue<>();
+    private QueueInterface<Appointment> consultationAppointmentQueue = new CircularLinkedQueue<>();
     private final LocalDate today = LocalDate.now();
     private StringBuilder sb = new StringBuilder();
     
     public ClinicManagementSystem(){
         patientList = Initializer.initializePatients();
-        appointmentQueue = Initializer.initializeAppointments(patientList);
+        medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
+        consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
     }
     
+    // System Start
     public void runSystem(){
         int choice;
         do {
             choice = systemUI.getMainMenuChoice();
             switch(choice){
-                case 0 -> Helper.displayExitMessage();
-                case 1 -> runPatientModule();
+                case 0 -> Helper.displayExitMessage(); // exit program
+                case 1 -> runPatientModule(); // patient module
                 default -> Helper.displayInvalidChoiceMessage();
             }
         } while (choice != 0);
     }
     
+    // Patient Module
     public void runPatientModule(){
         int choice;
         do {
             choice = systemUI.getPatientMenuChoice();
             switch(choice){
-                case 0 ->{}
-                case 1 -> {
-                    patientRegistration();
-                }
+                case 0 -> {}
+                case 1 -> patientRegistration();
                 case 2 -> patientRecordMaintenance();
                 case 3 -> queuingManagement();
                 case 4 -> patientReport();
@@ -62,17 +65,17 @@ public class ClinicManagementSystem {
         } while (choice != 0);
     }
     
+    // Patient Module - Patient Registration
     public void patientRegistration(){
         Patient p = systemUI.inputPatientDetails();
         systemUI.previewPatientRegistration(p);
         int choice;
         while(true) {
             choice = systemUI.getConfirmationChoice();
-        
             switch(choice){
                 case 1 -> {
                     p.setPatientID(systemUI.generatePatientID());
-                    patientList.add(p);
+                    patientList.add(p); // patient registered
                     Helper.displaySuccessfulMessage();
                     return;
                 }
@@ -85,11 +88,13 @@ public class ClinicManagementSystem {
         }
     }
     
+    // Patient Module - Record Maintenance
     public void patientRecordMaintenance(){
         systemUI.displayPatientRecordMaintenanceList(getPatientOutputString());
         int choice;
         while(true) {
-            choice = systemUI.getPatientRecordMaintenanceListChoice();        
+            choice = systemUI.getPatientRecordMaintenanceListChoice();     
+            // must enter valid patient no. from provided patient list
             if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
                 int selection = systemUI.displayPatientRecordMaintenanceMenu(patientList.getEntry(choice - 1));
                 switch(selection){
@@ -99,7 +104,7 @@ public class ClinicManagementSystem {
                 }
                 return;
             } 
-            else if (choice == 0) {
+            else if (choice == 0) { // back to patient module - main menu
                 return;
             }
             else {
@@ -108,81 +113,7 @@ public class ClinicManagementSystem {
         }
     }
     
-    public void queuingManagement(){
-        int choice;
-        while(true){
-            choice = systemUI.getAppointmentManagementChoice();
-            switch(choice){
-                case 0 -> {return;}
-                case 1 -> {
-                    makeAppoinment();
-                }
-                case 2 -> {
-                    showAppointmentQueue();
-                }
-                default -> Helper.displayInvalidChoiceMessage();
-            }
-        }
-    }
-    
-    public void patientReport(){
-        int choice;
-        while(true){
-            choice = systemUI.getPatientReportMenuChoice();
-            switch(choice){
-                case 0 -> {return;}
-                case 1 -> {patientRegistrationReport();}
-                case 2 -> {patientAppointmentReport();}
-                default -> Helper.displayInvalidChoiceMessage();
-            }
-        }
-    }
-    
-    public void patientRegistrationReport(){
-        systemUI.displayPatientRegistrationReport(getPatientRegistrationReportOutputString());
-    }
-    
-    public void patientAppointmentReport(){
-        systemUI.displayPatientAppointmentReport(getPatientAppointmentReportOutputString());
-    }
-    
-    public void makeAppoinment(){
-        systemUI.makeAppoinment(getPatientOutputString());
-        int choice;
-        while(true) {
-            choice = systemUI.getPatientRecordMaintenanceListChoice();        
-            if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
-                Patient p = patientList.getEntry(choice - 1);
-                p.addAppointmentFreq();
-                Appointment appointment = systemUI.inputMakeAppointment(p);
-                choice = systemUI.getConfirmationChoice();
-                switch(choice){
-                case 1 -> {
-                    appointment.setAppointmentId(systemUI.generateAppointmentID());
-                    appointmentQueue.enqueue(appointment);
-                    Helper.displaySuccessfulMessage();
-                    return;
-                }
-                case 2 ->{
-                    Helper.displayCancelledMessage();
-                    return;
-                }
-                default -> Helper.displayInvalidChoiceMessage();
-            }
-            } 
-            else if (choice == 0) {
-                return;
-            }
-            else {
-                Helper.displayInvalidChoiceMessage();
-            }
-        }
-    }
-    
-    public void showAppointmentQueue(){
-        systemUI.displayAppointmentQueue(appointmentQueue.toString(15));
-    }
-    
+    // Patient Module - Record Maintenance
     public String getPatientOutputString(){
         Patient p;
         for (int i = 0; i < patientList.getNumberOfEntries(); i++) {
@@ -195,54 +126,126 @@ public class ClinicManagementSystem {
         return outputStr;
     }
     
-    public String getPatientAppointmentReportOutputString(){
-        Appointment[] appointments = appointmentQueue.toArray(new Appointment[appointmentQueue.getSize()]);   
-        ListInterface<LocalDate> uniqueDate = new ArrayList<>();
-        int[] freq = new int[appointments.length];
-        int uniqueCount = 0;
-
-        for (Appointment a : appointments) {
-            int index = -1;
-
-            for (int i = 0; i < uniqueCount; i++) {
-                if (uniqueDate.getEntry(i).equals(a.getCreatedDate())) {
-                    index = i;
-                    break;
+    // Patient Module - Record Maintenance - Update Patient Record
+    public void updatePatientRecord(int index){
+        Patient p = systemUI.inputUpdatePatientRecord(patientList.getEntry(index));
+        systemUI.previewUpdatePatientRecord(p);
+        int choice;
+        while(true){
+            choice = systemUI.getConfirmationChoice();
+            switch(choice){
+                case 1 -> {
+                    patientList.replace(index, p);
+                    Helper.displaySuccessfulMessage();
+                    return;
                 }
-            }
-
-            if (index == -1) { 
-                uniqueDate.add(a.getCreatedDate());
-                freq[uniqueCount] = 1;
-                uniqueCount++;
-            } else {
-                freq[index]++;
-            }
-        }
-
-        for (int i = 0; i < uniqueCount - 1; i++) {
-            for (int j = i + 1; j < uniqueCount; j++) {
-                if (uniqueDate.getEntry(i).compareTo(uniqueDate.getEntry(j)) < 0) {
-                    LocalDate tmpDate = uniqueDate.getEntry(i);
-                    uniqueDate.replace(i, uniqueDate.getEntry(j));
-                    uniqueDate.replace(j, tmpDate);
-                    int tmpFreq = freq[i];
-                    freq[i] = freq[j];
-                    freq[j] = tmpFreq;
+                case 2 ->{
+                    Helper.displayCancelledMessage();
+                    return;
                 }
+                default -> Helper.displayInvalidChoiceMessage();
             }
         }
-        
-        // int limit = Math.min(5, uniqueCount);
-        String outputString = "";
-        for (int i = 0; i < uniqueCount; i++) {
-            sb.append(String.format("%-10s: %d%s%n", uniqueDate.getEntry(i), freq[i], " Appointments"));
-        }
-        outputString += sb.toString();
-        sb.setLength(0);
-        return outputString;
     }
     
+    // Patient Module - Record Maintenance - Delete Patient Record
+    public void deletePatientRecord(int index){
+        int choice;
+        do{
+            choice = systemUI.getDeletePatientRecordChoice();
+            switch(choice){
+                case 1 -> {
+                    patientList.remove(index);
+                    Helper.displaySuccessfulMessage();
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                }
+                default -> Helper.displayInvalidChoiceMessage();
+            }
+        }while(choice != 1 && choice != 2);
+    }
+    
+    // Patient Module - Queuing Management
+    public void queuingManagement(){
+        int choice;
+        while(true){
+            choice = systemUI.getAppointmentManagementChoice();
+            switch(choice){
+                case 0 -> {return;}
+                case 1 -> makeAppoinment();
+                case 2 -> showAppointmentQueue();
+                default -> Helper.displayInvalidChoiceMessage();
+            }
+        }
+    }
+    
+    // Patient Module - Queuing Management - Make Appointment
+    public void makeAppoinment(){
+        systemUI.makeAppoinment(getPatientOutputString());
+        int choice;
+        while(true) {
+            choice = systemUI.getPatientRecordMaintenanceListChoice();        
+            if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
+                Patient p = patientList.getEntry(choice - 1);
+                p.addAppointmentFreq(); // patient appointment count++
+                Appointment appointment = systemUI.inputMakeAppointment(p);
+                choice = systemUI.getConfirmationChoice();
+                switch(choice){
+                    case 1 -> {
+                        appointment.setAppointmentId(systemUI.generateAppointmentID());
+                        if (appointment.getType() == AppointmentType.MEDICAL) { 
+                            // if appoinment type is MEDICAL, then enqueue medicalAppointmentQueue
+                            medicalAppointmentQueue.enqueue(appointment);
+                        }
+                        else if (appointment.getType() == AppointmentType.CONSULTATION) {
+                            // if appoinment type is CONSULTATION, then enqueue consultationAppointmentQueue
+                            consultationAppointmentQueue.enqueue(appointment);
+                        }
+                        Helper.displaySuccessfulMessage();
+                        return;
+                    }
+                    case 2 ->{
+                        Helper.displayCancelledMessage();
+                        return;
+                    }
+                    default -> Helper.displayInvalidChoiceMessage();
+                }
+            } 
+            else if (choice == 0) {
+                return;
+            }
+            else {
+                Helper.displayInvalidChoiceMessage();
+            }
+        }
+    }
+    
+    // Patient Module - Queuing Management - Show Appointment Queue
+    public void showAppointmentQueue(){
+        systemUI.displayAppointmentQueue(medicalAppointmentQueue.toString(15), consultationAppointmentQueue.toString(15));
+    }
+    
+    // Patient Module - Report
+    public void patientReport(){
+        int choice;
+        while(true){
+            choice = systemUI.getPatientReportMenuChoice();
+            switch(choice){
+                case 0 -> {return;}
+                case 1 -> patientRegistrationReport();
+                case 2 -> patientAppointmentReport();
+                default -> Helper.displayInvalidChoiceMessage();
+            }
+        }
+    }
+    
+    // Patient Module - Report - Patient Registration Report
+    public void patientRegistrationReport(){
+        systemUI.displayPatientRegistrationReport(getPatientRegistrationReportOutputString());
+    }
+    
+    // Patient Module - Report - Patient Registration Report
     public String getPatientRegistrationReportOutputString(){
         Patient p;
         int ttlPatient = patientList.getNumberOfEntries();
@@ -300,8 +303,9 @@ public class ClinicManagementSystem {
             p = patientList.getEntry(i);
             
             dob = LocalDate.parse(p.getDateOfBirth());
+            // calculate difference between patient dob and current year to get age of patient
             age = Period.between(dob, today).getYears();
-            
+            // categorized age
             if (age < 20 ) {
                 ageB20++;
             }
@@ -315,10 +319,9 @@ public class ClinicManagementSystem {
                 ageA40++;
             }
             avgAge += age;
-            
-            weight = p.getWeight();
+
+            // categorized height
             height = p.getHeight();
-            
             if (height < 150 ) {
                 heightB150++;
             }
@@ -335,7 +338,9 @@ public class ClinicManagementSystem {
                 heightA180++;
             }
             avgHeight += p.getHeight();
-            
+                        
+            // categorized weight
+            weight = p.getWeight();
             if (weight < 50 ) {
                 weightB50++;
             }
@@ -353,6 +358,7 @@ public class ClinicManagementSystem {
             }
             avgWeight += weight;
             
+            // categorized BMI
             bmi = p.getBMI();
             if (bmi < 18.5) {
                 bmiUnderWeight++;
@@ -368,6 +374,7 @@ public class ClinicManagementSystem {
             }
             avgBmi += bmi;
             
+            // categorized gender
             switch(p.getGender()){
                 case Gender.MALE -> maleGender++;
                 case Gender.FEMALE -> femaleGender++;
@@ -375,6 +382,7 @@ public class ClinicManagementSystem {
                 default -> otherGender++;
             }
             
+            // categorized blood type
             switch(p.getBloodType()){
                 case BloodType.A -> bloodTypeA++;
                 case BloodType.B -> bloodTypeB++;
@@ -385,6 +393,7 @@ public class ClinicManagementSystem {
             }
         }
         
+        // Convert to percentage
         double maleGenderPct = convertToPercent(maleGender, ttlPatient);
         double femaleGenderPct = convertToPercent(femaleGender, ttlPatient);
         double otherGenderPct = convertToPercent(otherGender, ttlPatient);
@@ -417,6 +426,7 @@ public class ClinicManagementSystem {
         double bmiOverWeightPct = convertToPercent(bmiOverWeight, ttlPatient);
         double bmiObesePct = convertToPercent(bmiObese, ttlPatient);
         
+        // Calculate average of weight, height, age, and BMI
         avgWeight /= ttlPatient;
         avgHeight /= ttlPatient;
         avgAge /= ttlPatient;
@@ -436,46 +446,88 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
-    public double convertToPercent(int num, int ttl){
-        return (double)(num * 100) / ttl;
+    // Patient Module - Report - Patient Appointment Report
+    public void patientAppointmentReport(){
+        systemUI.displayPatientAppointmentReport(getPatientAppointmentReportOutputString());
     }
     
-    public void updatePatientRecord(int index){
-        Patient p = systemUI.inputUpdatePatientRecord(patientList.getEntry(index));
-        systemUI.previewUpdatePatientRecord(p);
-        int choice;
-        while(true){
-            choice = systemUI.getConfirmationChoice();
-            switch(choice){
-                case 1 -> {
-                    patientList.replace(index, p);
-                    Helper.displaySuccessfulMessage();
-                    return;
+    // Patient Module - Report - Patient Appointment Report
+    public String getPatientAppointmentReportOutputString(){
+        Appointment[] medicalAppointments = medicalAppointmentQueue.toArray(new Appointment[medicalAppointmentQueue.getSize()]);
+        Appointment[] consultationAppointments = consultationAppointmentQueue.toArray(new Appointment[consultationAppointmentQueue.getSize()]);
+        Appointment[] appointments = new Appointment[medicalAppointments.length + consultationAppointments.length];
+        
+        // copy medicalAppointments to appointments
+        System.arraycopy(medicalAppointments, 0, appointments, 0, medicalAppointments.length);
+        // copy consultationAppointments to appointments
+        System.arraycopy(consultationAppointments, 0, appointments, medicalAppointments.length, consultationAppointments.length);
+        
+        // To store no duplicate date
+        ListInterface<LocalDate> uniqueDate = new ArrayList<>();
+        int[] freq = new int[appointments.length]; // count of appointments in each unique day
+        int uniqueCount = 0;
+
+        for (Appointment a : appointments) {
+            int index = -1;
+
+            for (int i = 0; i < uniqueCount; i++) {
+                // check whether uniqueDate list have same date with appointment created date
+                // if no match, index remain -1
+                if (uniqueDate.getEntry(i).equals(a.getCreatedDate())) {
+                    index = i;
+                    break;
                 }
-                case 2 ->{
-                    Helper.displayCancelledMessage();
-                    return;
-                }
-                default -> Helper.displayInvalidChoiceMessage();
+            }
+            
+            // no match date, means is unique date, then add into unique date list
+            if (index == -1) { 
+                uniqueDate.add(a.getCreatedDate());
+                freq[uniqueCount] = 1;
+                uniqueCount++;
+            } else { // have match date, then the count of appointment of unique date increase
+                freq[index]++;
             }
         }
+
+        for (int i = 0; i < uniqueCount - 1; i++) {
+            for (int j = i + 1; j < uniqueCount; j++) {
+                // if first date smaller than second date
+                if (uniqueDate.getEntry(i).compareTo(uniqueDate.getEntry(j)) < 0) {
+                    LocalDate tmpDate = uniqueDate.getEntry(i);
+                    // swap recent date(j) and past date(i)
+                    uniqueDate.replace(i, uniqueDate.getEntry(j));
+                    uniqueDate.replace(j, tmpDate);
+                    // also swap count of appointments
+                    int tmpFreq = freq[i];
+                    freq[i] = freq[j];
+                    freq[j] = tmpFreq;
+                }
+            }
+        }
+        
+        // int limit = Math.min(5, uniqueCount);
+        String outputString = "";
+        for (int i = 0; i < uniqueCount; i++) {
+            sb.append(String.format("%-10s: %d%s%n", uniqueDate.getEntry(i), freq[i], " Appointments"));
+        }
+        
+        int ttlMedicalAppointment = medicalAppointmentQueue.getSize();
+        int ttlConsultationAppointment = consultationAppointmentQueue.getSize();
+        int ttlAppointment = ttlMedicalAppointment + ttlConsultationAppointment;
+        double medicalAppointmentPct = convertToPercent(ttlMedicalAppointment, ttlAppointment);
+        double consultationAppointmentPct = convertToPercent(ttlConsultationAppointment, ttlAppointment);
+        
+        sb.append(String.format("%n%-25s: %d%n", "Total Appointments", ttlAppointment, medicalAppointmentPct));
+        sb.append(String.format("%-25s: %d(%.2f%%)%n", "Medical Appointments", ttlMedicalAppointment, medicalAppointmentPct));
+        sb.append(String.format("%-25s: %d(%.2f%%)%n", "Consultation Appointments", ttlConsultationAppointment, consultationAppointmentPct));
+        
+        outputString += sb.toString();
+        sb.setLength(0);
+        return outputString;
     }
     
-    public void deletePatientRecord(int index){
-        int choice;
-        do{
-            choice = systemUI.getDeletePatientRecordChoice();
-            switch(choice){
-                case 1 -> {
-                    patientList.remove(index);
-                    Helper.displaySuccessfulMessage();
-                }
-                case 2 -> {
-                    Helper.displayCancelledMessage();
-                }
-                default -> Helper.displayInvalidChoiceMessage();
-            }
-        }while(choice != 1 && choice != 2);
+    public double convertToPercent(int num, int ttl){
+        return (double)(num * 100) / ttl;
     }
     
     public static void main(String[] args){

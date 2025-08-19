@@ -25,11 +25,12 @@ import utility.Helper;
  */
 public class ClinicManagementSystemUI {
     Scanner scanner = new Scanner(System.in);
-    private static int patientCounter = 0;
-    private static int appointmentCounter = 0;
-    private static final String CURRENTDAY = new SimpleDateFormat("yyyyMMdd").format(new Date());
+    private static int patientCounter = 0; // counter for patient registration id
+    private static int appointmentCounter = 0; // counter for patient appointment id
+    private static final String CURRENTDAY = new SimpleDateFormat("yyyyMMdd").format(new Date()); // for generate unique id
     private final LocalDate today = LocalDate.now();
     
+    // Main Menu
     public int getMainMenuChoice(){
         int choice;
         Helper.displayTitle();
@@ -50,6 +51,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
+    // Patient Module - Main Menu
     public int getPatientMenuChoice(){
         int choice;
         Helper.displayTitle();
@@ -69,105 +71,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
-    public int getAppointmentManagementChoice(){
-        int choice;
-        Helper.displayTitle();
-        System.out.println("    Appointment Management");
-        System.out.println("0. Patient Management Menu");
-        System.out.println("1. Make Appointment");
-        System.out.println("2. Show Appointment Queue");
-        System.out.print("Enter choice: ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-    }
-    
-    public void makeAppoinment(String outputStr){
-        Helper.displayTitle();
-        System.out.println("       Make Appointment");
-        listAllPatient(outputStr);
-    }
-    
-    public Appointment inputMakeAppointment(Patient p){
-       Helper.displayTitle();
-       System.out.println("       Make Appointment");
-       printPatientDetails(p);
-       
-       LocalDate date = inputDate();
-       LocalTime time = inputTime();
-       AppointmentType appointmentType = selectAppointmentType();
-       String purpose = inputAppointmentPurpose();
-       
-       return new Appointment("", p, date, time, appointmentType, purpose, today);
-    }
-    
-    public int getPatientReportMenuChoice(){
-        int choice;
-        Helper.displayTitle();
-        System.out.println("       Patient Report");
-        System.out.println("0. Patient Management Menu");
-        System.out.println("1. Patient Registration Report");
-        System.out.println("2. Patient Appointment Report");
-        System.out.print("Enter choice: ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-    }
-    
-    public void displayPatientRegistrationReport(String outputString){
-        Helper.displayTitle();
-        System.out.println("  Patient Registration Report");
-        System.out.print(outputString);
-    }
-    
-    public void displayPatientAppointmentReport(String outputString){
-        Helper.displayTitle();
-        System.out.println("  Patient Appointment Report");
-        System.out.print(outputString);
-    }
-    
-    public void displayPatientRecordMaintenanceList(String outputStr){
-        Helper.displayTitle();
-        System.out.println("  Patient Record Maintenance");
-        listAllPatient(outputStr);
-    }
-    
-    public int getPatientRecordMaintenanceListChoice(){
-        int choice;
-        System.out.print("Enter patient No. to select(0 - Patient Management Menu): ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-    }
-    
-    public void displayAppointmentQueue(String outputString){
-        Helper.displayTitle();
-        System.out.println("      Appointment Queue");
-        listAppointmentQueue(outputString);
-    }
-    
-    public void listAllPatient(String outputStr){
-        System.out.printf("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s %-30s%n", "No.", "Patient ID", "Name", "IC No.", "Gender", "Blood Type", "Date Of Birth", "Phone No", "Emergency Contact", "Email");
-        System.out.print(outputStr);
-    }
-    
-    public void listAppointmentQueue(String outputStr){
-        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
-        System.out.print(outputStr);
-    }
-    
+    // Patient Module - Patient Registration
     public Patient inputPatientDetails(){
         Helper.displayTitle();
         System.out.println("     Patient Registration");
@@ -186,21 +90,13 @@ public class ClinicManagementSystemUI {
         return new Patient("", BloodType.values()[bloodType - 1], height, weight, name, icNo, Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, Role.PATIENT, Status.ACTIVE);
     }
     
-    public int getConfirmationChoice(){
-        int choice;
-        System.out.println("\nConfirm?");
-        System.out.println("1. Yes");
-        System.out.println("2. No");
-        System.out.print("Enter choice: ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-    }
+    // Patient Module - Patient Registration - Patient Registration Preview
+    public void previewPatientRegistration(Patient p){
+        System.out.println("\nPatient Registration Preview");
+        printPatientDetails(p);
+    }   
     
+    // Patient Module - Record Maintenance - Menu
     public int displayPatientRecordMaintenanceMenu(Patient p){
         Helper.displayTitle();
         System.out.println("  Patient Record Maintenance");
@@ -228,6 +124,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
+    // Patient Module - Record Maintenance - Update Patient Record
     public Patient inputUpdatePatientRecord(Patient p){
         Helper.displayTitle();
         System.out.println("    Update Patient's Record");
@@ -311,6 +208,13 @@ public class ClinicManagementSystemUI {
         return new Patient(p.getPatientID(), BloodType.values()[bloodTypeNum], heightNum, weightNum, name, icNo, Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, Role.PATIENT, Status.ACTIVE);
     }
     
+    // Patient Module - Record Maintenance - Update Patient Preview
+    public void previewUpdatePatientRecord(Patient p){
+        System.out.println("\nPatient Record Update Preview");
+        printPatientDetails(p);
+    }   
+    
+    // Patient Module - Record Maintenance - Delete Patient Record
     public int getDeletePatientRecordChoice(){
         int choice;
         System.out.println("Confirm delete this patient's record?");
@@ -326,6 +230,136 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
+    // Patient Module - Record Maintenance - Patient List
+    public void displayPatientRecordMaintenanceList(String outputStr){
+        Helper.displayTitle();
+        System.out.println("  Patient Record Maintenance");
+        listAllPatient(outputStr);
+    }
+    
+    // Patient Module - Record Maintenance - Patient List
+    public int getPatientRecordMaintenanceListChoice(){
+        int choice;
+        System.out.print("Enter patient No. to select(0 - Patient Management Menu): ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+    
+    // Patient Module - Queuing Management - Menu
+    public int getAppointmentManagementChoice(){
+        int choice;
+        Helper.displayTitle();
+        System.out.println("    Appointment Management");
+        System.out.println("0. Patient Management Menu");
+        System.out.println("1. Make Appointment");
+        System.out.println("2. Show Appointment Queue");
+        System.out.print("Enter choice: ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+    
+    // Patient Module - Queuing Management - Make Appointment
+    public void makeAppoinment(String outputStr){
+        Helper.displayTitle();
+        System.out.println("       Make Appointment");
+        listAllPatient(outputStr);
+    }
+    
+    // Patient Module - Queuing Management - Make Appointment
+    public Appointment inputMakeAppointment(Patient p){
+       Helper.displayTitle();
+       System.out.println("       Make Appointment");
+       printPatientDetails(p);
+       
+       LocalDate date = inputDate();
+       LocalTime time = inputTime();
+       AppointmentType appointmentType = selectAppointmentType();
+       String purpose = inputAppointmentPurpose();
+       
+       return new Appointment("", p, date, time, appointmentType, purpose, today);
+    }
+    
+    // Patient Module - Report - Menu
+    public int getPatientReportMenuChoice(){
+        int choice;
+        Helper.displayTitle();
+        System.out.println("       Patient Report");
+        System.out.println("0. Patient Management Menu");
+        System.out.println("1. Patient Registration Report");
+        System.out.println("2. Patient Appointment Report");
+        System.out.print("Enter choice: ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+    
+    // Patient Module - Report - Patient Registration Report
+    public void displayPatientRegistrationReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Patient Registration Report");
+        System.out.print(outputString);
+    }
+    
+    // Patient Module - Report - Patient Appointment Report
+    public void displayPatientAppointmentReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Patient Appointment Report");
+        System.out.print(outputString);
+    }
+    
+    // Patient Module - Report - Patient Appointment Report
+    public void displayAppointmentQueue(String medicalOutputString, String consultationOutputString){
+        Helper.displayTitle();
+        System.out.println("      Appointment Queue");
+        System.out.println("Medical Appointment Queue");
+        listAppointmentQueue(medicalOutputString);
+        System.out.println("\nConsultation Appointment Queue");
+        listAppointmentQueue(consultationOutputString);
+    }
+    
+    // Patient Module - Report - Patient Appointment Report
+    public void listAppointmentQueue(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
+        System.out.print(outputStr);
+    }
+    
+    // Patient Module - List All Patients
+    public void listAllPatient(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s %-30s%n", "No.", "Patient ID", "Name", "IC No.", "Gender", "Blood Type", "Date Of Birth", "Phone No", "Emergency Contact", "Email");
+        System.out.print(outputStr);
+    }
+    
+    // Confirmation Message
+    public int getConfirmationChoice(){
+        int choice;
+        System.out.println("\nConfirm?");
+        System.out.println("1. Yes");
+        System.out.println("2. No");
+        System.out.print("Enter choice: ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+    
+    // Patient Module - Print Patient Details
     public void printPatientDetails(Patient p){
         if (!p.getPatientID().isBlank()) {
             System.out.printf("%-20s: %s\n", "Patient ID", p.getPatientID());   
@@ -342,28 +376,21 @@ public class ClinicManagementSystemUI {
         System.out.printf("%-20s: %s\n", "Emergency Contact", p.getEmergencyContact());
     }
     
-    public void previewPatientRegistration(Patient p){
-        System.out.println("\nPatient Registration Preview");
-        printPatientDetails(p);
-    }   
-    
-    public void previewUpdatePatientRecord(Patient p){
-        System.out.println("\nPatient Record Update Preview");
-        printPatientDetails(p);
-    }   
-    
+    // Patient Module - Patient Registration - Generate Patient ID
     public String generatePatientID(){
         patientCounter++;
         String patientId = String.format("P%s-%04d", CURRENTDAY, patientCounter);
         return patientId;
     }
     
+    // Patient Module - Queuing Management - Generate Appointment ID
     public String generateAppointmentID(){
         appointmentCounter++;
         String appointmentId = String.format("A%s-%04d", CURRENTDAY, appointmentCounter);
         return appointmentId;
     }
     
+    // Patient Module - Input Fields
     public LocalDate inputDate() {
         while (true) {
             System.out.print("Enter date (yyyy-MM-dd): ");
@@ -398,8 +425,8 @@ public class ClinicManagementSystemUI {
     
     public AppointmentType selectAppointmentType(){
         System.out.println("Appointment Type");
-        System.out.println("1. Booking");
-        System.out.println("2. Walk in");
+        System.out.println("1. Medical");
+        System.out.println("2. Consultation");
         System.out.print("Select appointment type: ");
         int appoinmentType = scanner.nextInt();
         if (appoinmentType <= 0 || appoinmentType > 2) {
@@ -495,17 +522,7 @@ public class ClinicManagementSystemUI {
         scanner.nextLine();
         return bloodType;
     }
-        
-//    public ListInterface<Double> inputBodyMetrics(){
-//        ListInterface<Double> bodyMetrics = new ArrayList<>(2);
-//        System.out.println("\nEnter weight(kg): ");
-//        double weight = scanner.nextDouble();
-//        bodyMetrics.add(weight);
-//        
-//        System.out.println("\nEnter height(cm) : ");
-//        double height = scanner.nextDouble();
-//        bodyMetrics.add(height);
-//        
-//        return bodyMetrics;
-//    }
+    
+    // Patient Module - Input Fields - End
+
 }
