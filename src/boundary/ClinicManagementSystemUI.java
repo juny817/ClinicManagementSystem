@@ -251,10 +251,10 @@ public class ClinicManagementSystemUI {
     }
     
     // Patient Module - Queuing Management - Menu
-    public int getAppointmentManagementChoice(){
+    public int getQueuingManagementChoice(){
         int choice;
         Helper.displayTitle();
-        System.out.println("    Appointment Management");
+        System.out.println("      Queuing Management");
         System.out.println("0. Patient Management Menu");
         System.out.println("1. Make Appointment");
         System.out.println("2. Show Appointment Queue");

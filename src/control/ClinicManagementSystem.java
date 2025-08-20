@@ -170,7 +170,7 @@ public class ClinicManagementSystem {
     public void queuingManagement(){
         int choice;
         while(true){
-            choice = systemUI.getAppointmentManagementChoice();
+            choice = systemUI.getQueuingManagementChoice();
             switch(choice){
                 case 0 -> {return;}
                 case 1 -> makeAppoinment();
