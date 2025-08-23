@@ -286,7 +286,7 @@ public class ClinicManagementSystemUI {
        AppointmentType appointmentType = selectAppointmentType();
        String purpose = inputAppointmentPurpose();
        
-       return new Appointment("", p, date, time, appointmentType, purpose, today);
+       return new Appointment("", p, date, time, appointmentType, purpose, today, Appointment.AppointmentStatus.PENDING);
     }
     
     // Patient Module - Report - Menu

@@ -18,12 +18,10 @@ public class Appointment {
         CONSULTATION
     }
     
-//    public enum AppointmentStatus{
-//        PENDING,
-//        SCHEDULED,
-//        COMPLETED,
-//        CANCELLED
-//    }
+    public enum AppointmentStatus{
+        PENDING,
+        COMPLETED
+    }
     
     private String appointmentId;
     private Patient patient;
@@ -32,21 +30,21 @@ public class Appointment {
     private LocalDate createdDate;
     private LocalTime appointmentTime;
     private AppointmentType type;
-    // private AppointmentStatus status;
+    private AppointmentStatus status;
     private String purpose;
 
     public Appointment(){
         
     }
     
-    public Appointment(String appointmentId, Patient patient, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentType type, String purpose, LocalDate createdDate) {
+    public Appointment(String appointmentId, Patient patient, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentType type, String purpose, LocalDate createdDate, AppointmentStatus status) {
         this.appointmentId = appointmentId;
         this.patient = patient;
         // this.doctor = doctor;
         this.appointmentDate = appointmentDate;
         this.appointmentTime = appointmentTime;
         this.type = type;
-        // this.status = status;
+        this.status = status;
         this.purpose = purpose;
         this.createdDate = createdDate;
     }
@@ -99,13 +97,13 @@ public class Appointment {
         this.type = type;
     }
 
-//    public AppointmentStatus getStatus() {
-//        return status;
-//    }
-//
-//    public void setStatus(AppointmentStatus status) {
-//        this.status = status;
-//    }
+    public AppointmentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AppointmentStatus status) {
+        this.status = status;
+    }
 
     public String getPurpose() {
         return purpose;
