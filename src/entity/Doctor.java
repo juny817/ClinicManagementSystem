@@ -4,14 +4,61 @@
  */
 package entity;
 
+import adt.SortedLinkedList;
+import adt.SortedListInterface;
+
 /**
  *
- * @author ng jun yong
+ * @author yys87
  */
-public class Doctor extends User{
-    
-    public Doctor(String name, String icNo, Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, Role role, Status status) {
-        super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
+public class Doctor extends User implements Comparable<Doctor>{
+
+    @Override
+    public int compareTo(Doctor doctor) {
+        return this.getName().compareTo(doctor.getName());
     }
     
+    public enum Specialization{
+        Pediatrician,
+        Obstetrician,
+        Cardiologist,
+        Gastroenterologist
+    }
+    
+    public enum Qualification{
+        MBBS,
+        MD,
+        PhD
+    }
+    
+    private Qualification qualification;
+    private Specialization specialization;
+    public SortedListInterface appointmentList=new SortedLinkedList<>();
+
+    public Doctor(String name, String icNo, User.Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, User.Role role, User.Status status, Qualification qualification,Specialization specialization) {
+        super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
+        this.qualification = qualification;
+        this.specialization = specialization;
+    }
+
+     public Qualification getQualification() {
+        return qualification;
+    }
+
+    public Specialization getSpecialization() {
+        return specialization;
+    }
+
+    public void setQualification(Qualification qualification) {
+        this.qualification = qualification;
+    }
+
+    public void setSpecialization(Specialization specialization) {
+        this.specialization = specialization;
+    }
+    
+    @Override
+    public String toString(){
+        return  super.toString() + "\nSpecialize on: " +specialization + "\nQualification: " + qualification;
+    }
 }
