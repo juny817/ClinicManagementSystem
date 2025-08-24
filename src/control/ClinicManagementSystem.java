@@ -21,6 +21,7 @@ import entity.Patient.BloodType;
 import entity.User.Gender;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeParseException;
 /**
  *
  * @author ng jun yong
@@ -233,7 +234,7 @@ public class ClinicManagementSystem {
             choice = systemUI.getQueuingManagementChoice();
             switch(choice){
                 case 0 -> {return;}
-                case 1 -> makeAppoinment();
+                case 1 -> makeAppointment();
                 case 2 -> showAppointmentQueue();
                 default -> Helper.displayInvalidChoiceMessage();
             }
@@ -241,7 +242,7 @@ public class ClinicManagementSystem {
     }
     
     // Patient Module - Queuing Management - Make Appointment
-    public void makeAppoinment(){
+    public void makeAppointment(){
         int choice;
         Patient p;
         while(true){
@@ -417,7 +418,12 @@ public class ClinicManagementSystem {
         for (int i = 0; i < patientList.getNumberOfEntries(); i++) {
             p = patientList.getEntry(i);
             
-            dob = LocalDate.parse(p.getDateOfBirth());
+            try{
+                dob = LocalDate.parse(p.getDateOfBirth());
+            }
+            catch(DateTimeParseException e){
+                dob = today;
+            }
             // calculate difference between patient dob and current year to get age of patient
             age = Period.between(dob, today).getYears();
             // categorized age

@@ -84,7 +84,7 @@ public class ClinicManagementSystemUI {
         int bloodType = selectBloodType();
         double weight = inputWeight();
         double height = inputHeight();
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         String phoneNo = inputPhoneNo();
         String email = inputEmail();
         // String address = inputAddress();
@@ -181,7 +181,7 @@ public class ClinicManagementSystemUI {
         }
         
         System.out.println("\nCurrent Date Of Birth: " + p.getDateOfBirth());
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         dob = dob.isBlank() ? p.getDateOfBirth(): dob;
         
         System.out.println("\nCurrent Phone No: " + p.getPhoneNo());
@@ -444,10 +444,17 @@ public class ClinicManagementSystemUI {
         return height;
     }
     
-    public String inputDayOfBirth(){
-        System.out.print("Enter day of birth(yyyy-MM-dd): ");
-        String dateOfBirth = scanner.nextLine();
-        return dateOfBirth;
+    public LocalDate inputDayOfBirth(){
+        while (true) {
+            System.out.print("Enter day of birth(yyyy-MM-dd): ");
+            String dateStr = scanner.nextLine();
+
+            try {
+                return LocalDate.parse(dateStr);
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date format! Try again (yyyy-MM-dd).");
+            }
+        }
     }
     
     public String inputPhoneNo(){
@@ -587,7 +594,7 @@ public class ClinicManagementSystemUI {
         String phoneNo = inputPhoneNo();
         String email = inputEmail();
         String emergencyContact = inputEmergencyContact();
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
@@ -667,7 +674,7 @@ public class ClinicManagementSystemUI {
             }
         }
         System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         dob = dob.isBlank() ? d.getDateOfBirth() : dob;
 
         System.out.println("\nCurrent Phone No: " + d.getPhoneNo());

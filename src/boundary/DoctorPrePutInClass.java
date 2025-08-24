@@ -111,7 +111,7 @@ public class DoctorPrePutInClass {
         String phoneNo = systemUI.inputPhoneNo();
         String email = systemUI.inputEmail();
         String emergencyContact = systemUI.inputEmergencyContact();
-        String dob = systemUI.inputDayOfBirth();
+        String dob = systemUI.inputDayOfBirth().toString();
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
@@ -211,7 +211,7 @@ public class DoctorPrePutInClass {
             }
         }
         System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
-        String dob = systemUI.inputDayOfBirth();
+        String dob = systemUI.inputDayOfBirth().toString();
         dob = dob.isBlank() ? d.getDateOfBirth() : dob;
 
         System.out.println("\nCurrent Phone No: " + d.getPhoneNo());
