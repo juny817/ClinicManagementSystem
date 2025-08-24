@@ -8,8 +8,11 @@ import adt.ArrayList;
 import adt.CircularLinkedQueue;
 import adt.ListInterface;
 import adt.QueueInterface;
+import adt.SortedLinkedList;
+import adt.SortedListInterface;
 import entity.Appointment;
 import entity.Appointment.AppointmentType;
+import entity.Doctor;
 import entity.Patient;
 import entity.Patient.BloodType;
 import entity.User.Gender;
@@ -129,5 +132,30 @@ public class Initializer {
 
         return appointmentQueue;
     }
+    
+    public static SortedListInterface<Doctor> initializeDoctor(){
+        SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
+    
+        doctorList.add(new Doctor("Yap YS","050218011010",Gender.MALE,"011-16705535","yys87482@trash.com","2005-02-18","012-6186195",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MBBS,Doctor.Specialization.Gastroenterologist));
 
+        doctorList.add(new Doctor("Lim Wei Ming","900101087654",Gender.MALE,"013-7823456","limwm@gmail.com","1990-01-01","017-8887654",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MD,Doctor.Specialization.Cardiologist));
+
+        doctorList.add(new Doctor("Tan Siew Ling","880505014789",Gender.FEMALE,"012-4456789","tanling@yahoo.com","1988-05-05","016-2345678",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MBBS,Doctor.Specialization.Pediatrician));
+
+        doctorList.add(new Doctor("Raj Kumar","820312065432",Gender.MALE,"014-9988776","rajkumar@hotmail.com","1982-03-12","019-9988776",Role.DOCTOR,Status.INACTIVE,Doctor.Qualification.PhD,Doctor.Specialization.Obstetrician));
+
+        doctorList.add(new Doctor("Chong Mei Yee","950721089012",Gender.FEMALE,"010-2345678","chongmy@gmail.com","1995-07-21","011-5678901",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MD,Doctor.Specialization.Gastroenterologist));
+
+        doctorList.add(new Doctor("Ali Hassan","870830067890",Gender.MALE,"018-7654321","alihassan@outlook.com","1987-08-30","017-6543210",Role.DOCTOR,Status.SUSPEND,Doctor.Qualification.MBBS,Doctor.Specialization.Pediatrician));
+
+        doctorList.add(new Doctor("Siti Nurhaliza","920214056789",Gender.FEMALE,"019-1234567","siti_nur@gmail.com","1992-02-14","016-8765432",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.PhD,Doctor.Specialization.Cardiologist));
+
+        doctorList.add(new Doctor("John Smith","810909014321",Gender.MALE,"017-1122334","johnsmith@mail.com","1981-09-09","018-3344556",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MD,Doctor.Specialization.Obstetrician));
+
+        doctorList.add(new Doctor("Ng Pei Wen","970606089765",Gender.FEMALE,"013-5556677","ngpeiwen@yahoo.com","1997-06-06","014-9988775",Role.DOCTOR,Status.INACTIVE,Doctor.Qualification.MBBS,Doctor.Specialization.Gastroenterologist));
+
+        doctorList.add(new Doctor("Michael Tan","930411077654",Gender.OTHER,"011-2223344","michaeltan@gmail.com","1993-04-11","012-5566778",Role.DOCTOR,Status.ACTIVE,Doctor.Qualification.MD,Doctor.Specialization.Pediatrician));
+        
+        return doctorList;
+    }
 }
