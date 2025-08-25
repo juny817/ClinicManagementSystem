@@ -589,7 +589,7 @@ public class ClinicManagementSystem {
             choice = systemUI.getDoctorMenuChoice();;
             
             switch (choice) {
-                case 0 -> {}
+                case 0 -> {return;}
                 case 1 ->
                     doctorRegistration();
                 case 2 ->

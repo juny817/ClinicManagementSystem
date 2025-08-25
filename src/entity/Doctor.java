@@ -4,6 +4,8 @@
  */
 package entity;
 
+import adt.ArrayList;
+import adt.ListInterface;
 import adt.SortedLinkedList;
 import adt.SortedListInterface;
 
@@ -33,7 +35,7 @@ public class Doctor extends User implements Comparable<Doctor>{
     
     private Qualification qualification;
     private Specialization specialization;
-    public SortedListInterface appointmentList=new SortedLinkedList<>();
+    public ListInterface appointmentList=new ArrayList<>();
 
     public Doctor(String name, String icNo, User.Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, User.Role role, User.Status status, Qualification qualification,Specialization specialization) {
         super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
@@ -60,5 +62,9 @@ public class Doctor extends User implements Comparable<Doctor>{
     @Override
     public String toString(){
         return  super.toString() + "\nSpecialize on: " +specialization + "\nQualification: " + qualification;
+    }
+    
+    public void addAppointment(Appointment a){
+        appointmentList.add((Comparable) a);
     }
 }

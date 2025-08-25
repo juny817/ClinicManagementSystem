@@ -7,6 +7,7 @@ package boundary;
 import adt.SortedLinkedList;
 import adt.SortedListInterface;
 import entity.Doctor;
+import entity.Patient;
 import entity.User;
 import java.time.LocalDate;
 import java.util.InputMismatchException;
@@ -356,7 +357,109 @@ public class DoctorPrePutInClass {
     }
 
     private void updateDoctorRecord(int i) { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        Helper.displayTitle();
+        System.out.println("    Update Doctor's Record");
+        System.out.println("(Leave blank if unchange)");
+        System.out.println("Current Name: " + d.getName());
+        String name = inputName();
+        name = name.isBlank() ? p.getName(): name;
+        
+        System.out.println("\nCurrent IC No: " + p.getIcNo());
+        String icNo = inputICNo();
+        icNo = icNo.isBlank() ? p.getIcNo() : icNo;
+        
+        System.out.println("\nCurrent Gender: " + p.getGender());
+        System.out.println("1. Male");
+        System.out.println("2. Female");
+        System.out.println("3. Other");
+        System.out.print("Select gender: ");
+        String gender = scanner.nextLine();
+        int genderNum = p.getGender().ordinal();
+        if (!gender.isBlank()) {
+            try{
+                genderNum = Integer.parseInt(gender) - 1;
+            }catch (NumberFormatException e){
+            }
+        }
+        
+        System.out.println("\nCurrent Blood Type: " + p.getBloodType());
+        System.out.println("1. A");
+        System.out.println("2. B");
+        System.out.println("3. AB");
+        System.out.println("4. O");
+        System.out.println("5. Unknown");
+        System.out.print("Select blood type: ");
+        String bloodType = scanner.nextLine();
+        int bloodTypeNum = p.getBloodType().ordinal();
+        if (!bloodType.isBlank()) {
+            try{
+                bloodTypeNum = Integer.parseInt(bloodType) - 1;
+            }catch (NumberFormatException e){
+            }
+        }
+        
+        System.out.println("\nCurrent Weight: " + p.getWeight() + "kg");
+        System.out.print("Enter weight(kg) : ");
+        String weight = scanner.nextLine();
+        double weightNum = p.getWeight();
+        if (!weight.isBlank()) {
+            try {
+                weightNum = Double.parseDouble(weight);
+            } catch (NumberFormatException e) {
+            }
+        }
+        
+        System.out.println("\nCurrent Height: " + p.getHeight() + "cm");
+        System.out.print("Enter height(cm) : ");
+        String height = scanner.nextLine();
+        double heightNum = p.getHeight();
+        if (!height.isBlank()) {
+            try {
+                heightNum = Double.parseDouble(height);
+            } catch (NumberFormatException e) {
+            }
+        }
+        
+        System.out.println("\nCurrent Date Of Birth: " + p.getDateOfBirth());
+        String dob = inputDayOfBirth();
+        dob = dob.isBlank() ? p.getDateOfBirth(): dob;
+        
+        System.out.println("\nCurrent Phone No: " + p.getPhoneNo());
+        String phoneNo = inputPhoneNo();
+        phoneNo = phoneNo.isBlank() ? p.getPhoneNo(): phoneNo;
+        
+        System.out.println("\nCurrent Email: " + p.getEmail());
+        String email = inputEmail();
+        email = email.isBlank() ? p.getEmail(): email;
+        
+        System.out.println("\nCurrent Emergency Contact: " + p.getEmergencyContact());
+        String emergencyContact = inputEmergencyContact();
+        emergencyContact = emergencyContact.isBlank() ? p.getEmergencyContact() : emergencyContact;
+        
+        return new Patient(p.getPatientID(), Patient.BloodType.values()[bloodTypeNum], heightNum, weightNum, name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.PATIENT, User.Status.ACTIVE);
+    }
+    
+    // Patient Module - Record Maintenance - Update Patient Preview
+    public void previewUpdatePatientRecord(Patient p){
+        System.out.println("\nPatient Record Update Preview");
+        printPatientDetails(p);
+    }   
+    
+    // Patient Module - Record Maintenance - Delete Patient Record
+    public int getDeletePatientRecordChoice(){
+        int choice;
+        System.out.println("Confirm delete this patient's record?");
+        System.out.println("1. Confirm");
+        System.out.println("2. Cancel");
+        System.out.print("Enter choice: ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+        
     }
 
     private void reportDoctor() { //Control
