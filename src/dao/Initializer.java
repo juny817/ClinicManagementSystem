@@ -30,15 +30,15 @@ public class Initializer {
     public static ListInterface<Patient> initializePatients(){
         ListInterface<Patient> pList = new ArrayList<>();
         pList.add(new Patient("P20250815-0001", BloodType.A, 170, 70, "Alexandra", "000101-10-1111", Gender.MALE,   "012-3456789", "alex123@gmail.com",    "2000-12-31", "011-1111111", Role.PATIENT, Status.ACTIVE, 1));
-        pList.add(new Patient("P20250815-0002", BloodType.B, 165, 55, "Benjamin",  "990202-11-2222", Gender.MALE,   "012-3456790", "benjamin99@gmail.com", "1999-02-02", "011-2222222", Role.PATIENT, Status.ACTIVE, 2));
-        pList.add(new Patient("P20250815-0003", BloodType.AB,180, 80, "Charlotte", "980303-12-3333", Gender.FEMALE, "012-3456791", "charlotte98@gmail.com","1998-03-03", "011-3333333", Role.PATIENT, Status.ACTIVE, 4));
-        pList.add(new Patient("P20250815-0004", BloodType.O, 175, 68, "Daniel",    "970404-13-4444", Gender.MALE,   "012-3456792", "daniel97@gmail.com",   "1997-04-04", "011-4444444", Role.PATIENT, Status.ACTIVE, 3));
-        pList.add(new Patient("P20250815-0005", BloodType.A, 160, 50, "Emma",      "960505-14-5555", Gender.FEMALE, "012-3456793", "emma96@gmail.com",     "1996-05-05", "011-5555555", Role.PATIENT, Status.ACTIVE, 5));
-        pList.add(new Patient("P20250815-0006", BloodType.B, 172, 72, "Frederick", "950606-15-6666", Gender.MALE,   "012-3456794", "fred95@gmail.com",     "1995-06-06", "011-6666666", Role.PATIENT, Status.ACTIVE, 6));
-        pList.add(new Patient("P20250815-0007", BloodType.AB,168, 60, "Grace",     "940707-16-7777", Gender.FEMALE, "012-3456795", "grace94@gmail.com",    "1994-07-07", "011-7777777", Role.PATIENT, Status.ACTIVE, 7));
-        pList.add(new Patient("P20250815-0008", BloodType.O, 182, 85, "Henry",     "930808-17-8888", Gender.MALE,   "012-3456796", "henry93@gmail.com",    "1993-08-08", "011-8888888", Role.PATIENT, Status.ACTIVE, 8));
-        pList.add(new Patient("P20250815-0009", BloodType.A, 158, 48, "Isabella",  "920909-18-9999", Gender.FEMALE, "012-3456797", "isabella92@gmail.com", "1992-09-09", "011-9999999", Role.PATIENT, Status.ACTIVE, 9));
-        pList.add(new Patient("P20250815-0010", BloodType.B, 177, 75, "James",     "910101-19-0000", Gender.MALE,   "012-3456798", "james91@gmail.com",    "1991-01-01", "011-0000000", Role.PATIENT, Status.ACTIVE, 10));
+        pList.add(new Patient("P20250815-0002", BloodType.B, 165, 55, "Benjamin",  "990202-11-2222", Gender.MALE,   "012-3456790", "benjamin99@gmail.com", "1999-02-02", "011-2222222", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0003", BloodType.AB,180, 80, "Charlotte", "980303-12-3333", Gender.FEMALE, "012-3456791", "charlotte98@gmail.com","1998-03-03", "011-3333333", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0004", BloodType.O, 175, 68, "Daniel",    "970404-13-4444", Gender.MALE,   "012-3456792", "daniel97@gmail.com",   "1997-04-04", "011-4444444", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0005", BloodType.A, 160, 50, "Emma",      "960505-14-5555", Gender.FEMALE, "012-3456793", "emma96@gmail.com",     "1996-05-05", "011-5555555", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0006", BloodType.B, 172, 72, "Frederick", "950606-15-6666", Gender.MALE,   "012-3456794", "fred95@gmail.com",     "1995-06-06", "011-6666666", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0007", BloodType.AB,168, 60, "Grace",     "940707-16-7777", Gender.FEMALE, "012-3456795", "grace94@gmail.com",    "1994-07-07", "011-7777777", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0008", BloodType.O, 182, 85, "Henry",     "930808-17-8888", Gender.MALE,   "012-3456796", "henry93@gmail.com",    "1993-08-08", "011-8888888", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0009", BloodType.A, 158, 48, "Isabella",  "920909-18-9999", Gender.FEMALE, "012-3456797", "isabella92@gmail.com", "1992-09-09", "011-9999999", Role.PATIENT, Status.ACTIVE, 1));
+        pList.add(new Patient("P20250815-0010", BloodType.B, 177, 75, "James",     "910101-19-0000", Gender.MALE,   "012-3456798", "james91@gmail.com",    "1991-01-01", "011-0000000", Role.PATIENT, Status.ACTIVE, 1));
         return pList;
     }
     

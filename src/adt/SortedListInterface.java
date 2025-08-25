@@ -9,6 +9,7 @@ import org.w3c.dom.Node;
 /**
  *
  * @author yys87
+ * @param <T>
  */
 public interface SortedListInterface<T extends Comparable<T>> {
     public boolean add(T newEntry);

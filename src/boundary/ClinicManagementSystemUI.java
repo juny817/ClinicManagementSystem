@@ -84,7 +84,7 @@ public class ClinicManagementSystemUI {
         int bloodType = selectBloodType();
         double weight = inputWeight();
         double height = inputHeight();
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         String phoneNo = inputPhoneNo();
         String email = inputEmail();
         // String address = inputAddress();
@@ -98,31 +98,20 @@ public class ClinicManagementSystemUI {
         printPatientDetails(p);
     }   
     
-    // Patient Module - Record Maintenance - Menu
-    public int displayPatientRecordMaintenanceMenu(Patient p){
+    // Patient Module - Record Maintenance - Title
+    public void displayPatientRecordMaintenanceTitle(){
         Helper.displayTitle();
         System.out.println("  Patient Record Maintenance");
+    }
+    
+    // Patient Module - Record Maintenance - After Selected Patient
+    public int displayAfterSelectPatient(Patient p){
+        displayPatientRecordMaintenanceTitle();
         printPatientDetails(p);
-        System.out.println("0. Patient Management Menu");
+        System.out.println("0. Go Back");
         System.out.println("1. Update Record");
         System.out.println("2. Delete Record");
-        int choice;
-        while(true){
-            try{
-                System.out.print("Enter choice: ");
-                choice = scanner.nextInt();
-                if (choice < 0 || choice > 2) {
-                    scanner.nextLine();
-                    Helper.displayInvalidChoiceMessage();
-                    continue;
-                }
-                scanner.nextLine();
-                break;
-            }catch(InputMismatchException e){
-                scanner.nextLine();
-                Helper.displayInvalidChoiceMessage();
-            }
-        }
+        int choice = getChoice();
         return choice;
     }
     
@@ -192,7 +181,7 @@ public class ClinicManagementSystemUI {
         }
         
         System.out.println("\nCurrent Date Of Birth: " + p.getDateOfBirth());
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         dob = dob.isBlank() ? p.getDateOfBirth(): dob;
         
         System.out.println("\nCurrent Phone No: " + p.getPhoneNo());
@@ -234,29 +223,20 @@ public class ClinicManagementSystemUI {
     
     // Patient Module - Record Maintenance - Patient List
     public void displayPatientRecordMaintenanceList(String outputStr){
-        Helper.displayTitle();
-        System.out.println("  Patient Record Maintenance");
+        displayPatientRecordMaintenanceTitle();
         listAllPatient(outputStr);
     }
-    
-    // Patient Module - Record Maintenance - Patient List
-    public int getPatientRecordMaintenanceListChoice(){
-        int choice;
-        System.out.print("Enter patient No. to select(0 - Patient Management Menu): ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
+        
+    // Patient Module - Queuing Management - Title
+    public void displayQueuingManagementTitle(){
+        Helper.displayTitle();
+        System.out.println("      Queuing Management");
     }
     
     // Patient Module - Queuing Management - Menu
     public int getQueuingManagementChoice(){
         int choice;
-        Helper.displayTitle();
-        System.out.println("      Queuing Management");
+        displayQueuingManagementTitle();
         System.out.println("0. Patient Management Menu");
         System.out.println("1. Make Appointment");
         System.out.println("2. Show Appointment Queue");
@@ -270,10 +250,9 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
-    // Patient Module - Queuing Management - Make Appointment
-    public void makeAppoinment(String outputStr){
-        Helper.displayTitle();
-        System.out.println("       Make Appointment");
+    // Patient Module - Queuing Management - Patient List
+    public void displayQueuingManagementList(String outputStr){
+        displayQueuingManagementTitle();
         listAllPatient(outputStr);
     }
     
@@ -289,6 +268,22 @@ public class ClinicManagementSystemUI {
        String purpose = inputAppointmentPurpose();
        
        return new Appointment("", p, date, time, appointmentType, purpose, today, Appointment.AppointmentStatus.PENDING);
+    }
+    
+    // Patient Module - Queuing Management - Appointment Queue
+    public void displayAppointmentQueue(String medicalOutputString, String consultationOutputString){
+        Helper.displayTitle();
+        System.out.println("      Appointment Queue");
+        System.out.println("Medical Appointment Queue");
+        listAppointmentQueue(medicalOutputString);
+        System.out.println("\nConsultation Appointment Queue");
+        listAppointmentQueue(consultationOutputString);
+    }
+    
+    // Patient Module - Queuing Management - Print Appointment Queue
+    public void listAppointmentQueue(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
+        System.out.print(outputStr);
     }
     
     // Patient Module - Report - Menu
@@ -321,22 +316,6 @@ public class ClinicManagementSystemUI {
         Helper.displayTitle();
         System.out.println("  Patient Appointment Report");
         System.out.print(outputString);
-    }
-    
-    // Patient Module - Report - Patient Appointment Report
-    public void displayAppointmentQueue(String medicalOutputString, String consultationOutputString){
-        Helper.displayTitle();
-        System.out.println("      Appointment Queue");
-        System.out.println("Medical Appointment Queue");
-        listAppointmentQueue(medicalOutputString);
-        System.out.println("\nConsultation Appointment Queue");
-        listAppointmentQueue(consultationOutputString);
-    }
-    
-    // Patient Module - Report - Patient Appointment Report
-    public void listAppointmentQueue(String outputStr){
-        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
-        System.out.print(outputStr);
     }
     
     // Patient Module - List All Patients
@@ -465,10 +444,17 @@ public class ClinicManagementSystemUI {
         return height;
     }
     
-    public String inputDayOfBirth(){
-        System.out.print("Enter day of birth(yyyy-MM-dd): ");
-        String dateOfBirth = scanner.nextLine();
-        return dateOfBirth;
+    public LocalDate inputDayOfBirth(){
+        while (true) {
+            System.out.print("Enter day of birth(yyyy-MM-dd): ");
+            String dateStr = scanner.nextLine();
+
+            try {
+                return LocalDate.parse(dateStr);
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date format! Try again (yyyy-MM-dd).");
+            }
+        }
     }
     
     public String inputPhoneNo(){
@@ -525,14 +511,78 @@ public class ClinicManagementSystemUI {
         return bloodType;
     }
     
-    // Patient Module - Input Fields - End
+    public int getChoice(){
+        int choice;
+        while(true){
+            try{
+                System.out.print("Enter choice: ");
+                choice = scanner.nextInt();
+                if (choice < 0 || choice > 2) {
+                    scanner.nextLine();
+                    Helper.displayInvalidChoiceMessage();
+                    continue;
+                }
+                scanner.nextLine();
+                break;
+            }catch(InputMismatchException e){
+                scanner.nextLine();
+                Helper.displayInvalidChoiceMessage();
+            }
+        }
+        return choice;
+    }
+    
+    public int getSearchingChoice(){
+        System.out.println("0. Go Back");
+        System.out.println("1. Search patient by ID");
+        System.out.println("2. Select patient from list");
+        int choice = getChoice();
+        return choice;
+    }
+    
+    public int getPatientListChoice(){
+        System.out.print("Enter patient No. to select(0 - Go Back, A - Ascending Order, D - Descending Order): ");
+        while(true){
+            String input = scanner.nextLine().trim().toUpperCase();
+            switch(input) {
+                case "A" -> {
+                    return -1;
+                }
+                case "D" -> {
+                    return -2;
+                }
+                case "0" -> {
+                    return 0;
+                }
+                case "" ->{}
+                default -> {
+                    try {
+                        int choice = Integer.parseInt(input);
+                        if (choice < 0) {
+                            return -3;
+                        }
+                        return choice;
+                    } catch(NumberFormatException e) {
+                        return -3;
+                    }
+                }
+            }
+        }
+    }
+    
+    public String displaySearchPatientID(){
+        System.out.print("Enter patient ID (0 - Go Back): ");
+        String searchID = scanner.nextLine();
+        return searchID;
+    }
+    
+    // Patient Module - End
     
     /*
     ==============================================
         Doctor Module
     */
     //  Doctor Module- Main Menu
-
     
      public Doctor inputDoctorDetails() { //UI
         Helper.displayTitle();
@@ -544,7 +594,7 @@ public class ClinicManagementSystemUI {
         String phoneNo = inputPhoneNo();
         String email = inputEmail();
         String emergencyContact = inputEmergencyContact();
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
@@ -624,7 +674,7 @@ public class ClinicManagementSystemUI {
             }
         }
         System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
-        String dob = inputDayOfBirth();
+        String dob = inputDayOfBirth().toString();
         dob = dob.isBlank() ? d.getDateOfBirth() : dob;
 
         System.out.println("\nCurrent Phone No: " + d.getPhoneNo());

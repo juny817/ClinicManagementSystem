@@ -21,6 +21,7 @@ import entity.Patient.BloodType;
 import entity.User.Gender;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeParseException;
 /**
  *
  * @author ng jun yong
@@ -39,6 +40,7 @@ public class ClinicManagementSystem {
         patientList = Initializer.initializePatients();
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
+        doctorList = Initializer.initializeDoctor();
     }
     
     // System Start
@@ -96,40 +98,77 @@ public class ClinicManagementSystem {
     
     // Patient Module - Record Maintenance
     public void patientRecordMaintenance(){
-        systemUI.displayPatientRecordMaintenanceList(getPatientOutputString());
         int choice;
-        while(true) {
-            choice = systemUI.getPatientRecordMaintenanceListChoice();     
-            // must enter valid patient no. from provided patient list
-            if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
-                int selection = systemUI.displayPatientRecordMaintenanceMenu(patientList.getEntry(choice - 1));
-                switch(selection){
-                    case 1 -> updatePatientRecord(choice - 1);
-                    case 2 -> deletePatientRecord(choice - 1);
-                    default ->{}
-                }
-                return;
-            } 
-            else if (choice == 0) { // back to patient module - main menu
-                return;
-            }
-            else {
-                Helper.displayInvalidChoiceMessage();
-            }
-        }
-    }
-    
-    // Patient Module - Record Maintenance
-    public String getPatientOutputString(){
         Patient p;
-        for (int i = 0; i < patientList.getNumberOfEntries(); i++) {
-            p = patientList.getEntry(i);
-            sb.append(String.format("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s %-30s%n", 
-     (i + 1) + ".", p.getPatientID(), p.getName(), p.getIcNo(), p.getGender(), p.getBloodType(), p.getDateOfBirth(), p.getPhoneNo(), p.getEmergencyContact(), p.getEmail()));
+        while(true){
+            systemUI.displayPatientRecordMaintenanceTitle();
+            choice = systemUI.getSearchingChoice();
+            switch (choice){
+                case 0 -> { return; }
+                case 1 -> { // select search by patient id
+                    while(true){
+                        String searchID = systemUI.displaySearchPatientID().strip().toUpperCase();
+                        if (searchID.length() == 1) {
+                            if (isGoBack(searchID)) {
+                                break;
+                            }
+                        } 
+                        else {
+                            p = patientList.find(new Patient(searchID));
+                            if (p == null) {
+                                Helper.displayIdNotFoundMessage();
+                            } 
+                            else {
+                                int selection = systemUI.displayAfterSelectPatient(p);
+                                switch(selection){
+                                    case 1 -> updatePatientRecord(patientList.indexOf(p));
+                                    case 2 -> deletePatientRecord(patientList.indexOf(p));
+                                    default ->{}
+                                }
+                                break;
+                            }
+                        }   
+                    }
+                }
+                case 2 -> { // select patient from patient list
+                    boolean isAsc = true;
+                    systemUI.displayPatientRecordMaintenanceList(getPatientOutputString(isAsc));
+                    while(true) {
+                        choice = systemUI.getPatientListChoice();
+                        // must enter valid patient no. from provided patient list
+                        if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
+                            int selection = systemUI.displayAfterSelectPatient(patientList.getEntry(choice - 1));
+                            switch(selection){
+                                case 1 -> updatePatientRecord(choice - 1);
+                                case 2 -> deletePatientRecord(choice - 1);
+                                default ->{}
+                            }
+                            break;
+                        } 
+                        else if (choice == 0) { // back to Patient Record Maintenance menu
+                            break;
+                        }
+                        else if (choice == -1) { // print patient list in ascending order
+                            if (!isAsc) { // only is isAsc == false will call function, reduce unnecessary operation.
+                                systemUI.displayPatientRecordMaintenanceList(getPatientOutputString(true));
+                                isAsc = true;
+                            }
+                        }
+                        else if (choice == -2) { // print patient list in descending order
+                            if (isAsc) { // only is isAsc == true will call function, reduce unnecessary operation.
+                                systemUI.displayPatientRecordMaintenanceList(getPatientOutputString(false));
+                                isAsc = false;
+                            }
+                        }
+                        else {
+                            Helper.displayInvalidChoiceMessage();
+                        }
+                    }
+                    patientList = patientList.sortAsc(); // change back order sequence
+                }
+                default -> Helper.displayInvalidChoiceMessage();
+            }       
         }
-        String outputStr = sb.toString();
-        sb.setLength(0);
-        return outputStr;
     }
     
     // Patient Module - Record Maintenance - Update Patient Record
@@ -172,6 +211,22 @@ public class ClinicManagementSystem {
         }while(choice != 1 && choice != 2);
     }
     
+    // Patient Module - Record Maintenance Function
+    public boolean isGoBack(String searchID){
+        int choice;
+        try{
+            choice = Integer.parseInt(searchID);
+            if (choice == 0) {
+                return true;
+            }
+            Helper.displayIdNotFoundMessage();
+        }
+        catch(NumberFormatException e){
+            Helper.displayIdNotFoundMessage();
+        }
+        return false;
+    }
+    
     // Patient Module - Queuing Management
     public void queuingManagement(){
         int choice;
@@ -179,7 +234,7 @@ public class ClinicManagementSystem {
             choice = systemUI.getQueuingManagementChoice();
             switch(choice){
                 case 0 -> {return;}
-                case 1 -> makeAppoinment();
+                case 1 -> makeAppointment();
                 case 2 -> showAppointmentQueue();
                 default -> Helper.displayInvalidChoiceMessage();
             }
@@ -187,44 +242,99 @@ public class ClinicManagementSystem {
     }
     
     // Patient Module - Queuing Management - Make Appointment
-    public void makeAppoinment(){
-        systemUI.makeAppoinment(getPatientOutputString());
+    public void makeAppointment(){
         int choice;
-        while(true) {
-            choice = systemUI.getPatientRecordMaintenanceListChoice();        
-            if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
-                Patient p = patientList.getEntry(choice - 1);
-                p.addAppointmentFreq(); // patient appointment count++
-                Appointment appointment = systemUI.inputMakeAppointment(p);
-                choice = systemUI.getConfirmationChoice();
-                switch(choice){
-                    case 1 -> {
-                        appointment.setAppointmentId(systemUI.generateAppointmentID());
-                        if (appointment.getType() == AppointmentType.MEDICAL) { 
-                            // if appoinment type is MEDICAL, then enqueue medicalAppointmentQueue
-                            medicalAppointmentQueue.enqueue(appointment);
-                        }
-                        else if (appointment.getType() == AppointmentType.CONSULTATION) {
-                            // if appoinment type is CONSULTATION, then enqueue consultationAppointmentQueue
-                            consultationAppointmentQueue.enqueue(appointment);
-                        }
-                        Helper.displaySuccessfulMessage();
-                        return;
+        Patient p;
+        while(true){
+            systemUI.displayQueuingManagementTitle();
+            choice = systemUI.getSearchingChoice();
+            
+            switch (choice){
+                case 0 -> { return; }
+                case 1 -> { // search by patient id
+                    while(true){
+                        String searchID = systemUI.displaySearchPatientID().strip().toUpperCase();
+                        if (searchID.length() == 1) {
+                            if (isGoBack(searchID)) {
+                                break;
+                            }
+                        } 
+                        else {
+                            p = patientList.find(new Patient(searchID));
+                            if (p == null) {
+                                Helper.displayIdNotFoundMessage();
+                            } 
+                            else {
+                                Appointment appointment = systemUI.inputMakeAppointment(p);
+                                confirmToAddAppointment(p, appointment);
+                                break;
+                            }
+                        }   
                     }
-                    case 2 ->{
-                        Helper.displayCancelledMessage();
-                        return;
-                    }
-                    default -> Helper.displayInvalidChoiceMessage();
                 }
-            } 
-            else if (choice == 0) {
-                return;
-            }
-            else {
-                Helper.displayInvalidChoiceMessage();
+                case 2 -> { // select patient from patient list
+                    boolean isAsc = true;
+                    systemUI.displayQueuingManagementList(getPatientOutputString(isAsc));
+                    while(true) {
+                        choice = systemUI.getPatientListChoice();
+                        // must enter valid patient no. from provided patient list
+                        if (choice > 0 && choice <= patientList.getNumberOfEntries()) {
+                            p = patientList.getEntry(choice - 1);
+                            Appointment appointment = systemUI.inputMakeAppointment(p);
+                            confirmToAddAppointment(p, appointment);
+                            break;
+                        } 
+                        else if (choice == 0) {
+                            break;
+                        }
+                        else if (choice == -1) {
+                            if (!isAsc) {
+                                systemUI.displayQueuingManagementList(getPatientOutputString(true));
+                                isAsc = true;
+                            }
+                        }
+                        else if (choice == -2) {
+                            if (isAsc) {
+                                systemUI.displayQueuingManagementList(getPatientOutputString(false));
+                                isAsc = false;
+                            }
+                        }
+                        else {
+                            Helper.displayInvalidChoiceMessage();
+                        }
+                    }
+                    patientList = patientList.sortAsc();
+                }
+                default -> Helper.displayInvalidChoiceMessage();
             }
         }
+    }
+    
+    // Patient Module - Queuing Management Function
+    public void confirmToAddAppointment(Patient p, Appointment appointment){
+        int choice;
+        do{
+            choice = systemUI.getConfirmationChoice();
+            switch(choice){
+                case 1 -> {
+                    appointment.setAppointmentId(systemUI.generateAppointmentID());
+                    if (appointment.getType() == AppointmentType.MEDICAL) { 
+                        // if appoinment type is MEDICAL, then enqueue medicalAppointmentQueue
+                        medicalAppointmentQueue.enqueue(appointment);
+                    }
+                    else if (appointment.getType() == AppointmentType.CONSULTATION) {
+                        // if appoinment type is CONSULTATION, then enqueue consultationAppointmentQueue
+                        consultationAppointmentQueue.enqueue(appointment);
+                    }
+                    p.addAppointmentCount(); // patient appointment count++
+                    Helper.displaySuccessfulMessage();
+                }
+                case 2 ->{
+                    Helper.displayCancelledMessage();
+                }
+                default -> Helper.displayInvalidChoiceMessage();
+            }
+        } while (choice != 1 && choice != 2);
     }
     
     // Patient Module - Queuing Management - Show Appointment Queue
@@ -308,7 +418,12 @@ public class ClinicManagementSystem {
         for (int i = 0; i < patientList.getNumberOfEntries(); i++) {
             p = patientList.getEntry(i);
             
-            dob = LocalDate.parse(p.getDateOfBirth());
+            try{
+                dob = LocalDate.parse(p.getDateOfBirth());
+            }
+            catch(DateTimeParseException e){
+                dob = today;
+            }
             // calculate difference between patient dob and current year to get age of patient
             age = Period.between(dob, today).getYears();
             // categorized age
@@ -532,9 +647,29 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
+    public String getPatientOutputString(boolean isAsc){
+        Patient p;
+        if (isAsc) {
+            patientList = patientList.sortAsc();
+        } else {
+            patientList =  patientList.sortDesc();
+        }
+        
+        for (int i = 0; i < patientList.getNumberOfEntries(); i++) {
+            p = patientList.getEntry(i);
+            sb.append(String.format("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s %-30s%n", 
+     (i + 1) + ".", p.getPatientID(), p.getName(), p.getIcNo(), p.getGender(), p.getBloodType(), p.getDateOfBirth(), p.getPhoneNo(), p.getEmergencyContact(), p.getEmail()));
+        }
+        String outputStr = sb.toString();
+        sb.setLength(0);
+        return outputStr;
+    }
+    
     public double convertToPercent(int num, int ttl){
         return (double)(num * 100) / ttl;
     }
+    
+    // Patient Module - End
     
     public static void main(String[] args){
         ClinicManagementSystem system = new ClinicManagementSystem();
