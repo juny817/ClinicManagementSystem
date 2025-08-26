@@ -15,5 +15,8 @@ public interface StackInterface<T> {
      public T peek();
      public boolean isEmpty();
      public void clear();
-     public void printAll();
+     public T[] toArray(T[] array);
+     public int getArrayLength();
+     public boolean isFull();
+     public int getSize();
 }

@@ -8,21 +8,30 @@ package entity;
  * @author choon
  */
 public class PatientDiagnosis {
+    public enum DiagnosisType{
+        INFECTIOUS,
+        CHRONIC,
+        SKINCONDITION,
+        MENTALHEALTH
+    }
+    
     private String diagnosisID;
     private Appointment appointment;
     private String presentIllness;
     private String bloodPressure;
     private String allergies;
     private String diagnosis;
+    private DiagnosisType type;
     private String medications;
     
-    public PatientDiagnosis(String diagnosisID, Appointment appointment, String presentIllness, String bloodPressure, String allergies, String diagnosis, String medications){
+    public PatientDiagnosis(String diagnosisID, Appointment appointment, String presentIllness, String bloodPressure, String allergies, String diagnosis, DiagnosisType type, String medications){
         this.diagnosisID = diagnosisID;
         this.appointment = appointment;
         this.presentIllness = presentIllness;
         this.bloodPressure = bloodPressure;
         this.allergies = allergies;
         this.diagnosis = diagnosis;
+        this.type = type;
         this.medications = medications;
     }
 
@@ -74,6 +83,14 @@ public class PatientDiagnosis {
         this.diagnosis = diagnosis;
     }
 
+    public DiagnosisType getType() {
+        return type;
+    }
+
+    public void setType(DiagnosisType type) {
+        this.type = type;
+    }
+
     public String getMedications() {
         return medications;
     }
@@ -85,11 +102,12 @@ public class PatientDiagnosis {
     @Override
     public String toString() {
         return  "Diagnosis ID             :" + diagnosisID +
-                "\nPatient Name           :" + appointment.getPatient().getName() +
+                "\n Appointment           :" + appointment +
                 "\n Present Illness       : " + presentIllness +
                 "\n Blood Pressure        : " + bloodPressure + 
                 "\n Allergies             : " + allergies +
                 "\n Diagnosis             : " + diagnosis +
+                "\n Diagnosis Type        : " + type +
                 "\n Medications           : " + medications;
     }
 }
