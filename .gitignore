@@ -1,0 +1,13 @@
+### Ignore entire nbproject folder ###
+nbproject/
+
+### Ignore build.xml and manifest.mf at project root ###
+build.xml
+manifest.mf
+
+### Other NetBeans build output ###
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
