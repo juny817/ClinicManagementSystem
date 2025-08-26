@@ -43,6 +43,10 @@ public class Doctor extends User implements Comparable<Doctor>{
         this.specialization = specialization;
     }
 
+     public void addAppointment(Appointment a){
+        appointmentList.add((Comparable) a);
+    }
+     
      public Qualification getQualification() {
         return qualification;
     }
@@ -64,7 +68,4 @@ public class Doctor extends User implements Comparable<Doctor>{
         return  super.toString() + "\nSpecialize on: " +specialization + "\nQualification: " + qualification;
     }
     
-    public void addAppointment(Appointment a){
-        appointmentList.add((Comparable) a);
-    }
 }

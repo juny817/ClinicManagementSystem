@@ -77,6 +77,9 @@ public class SortedLinkedList<T extends Comparable<T>> implements SortedListInte
 
         for (int i = 0; i < position && currentNode != null; i++) {
             currentNode = currentNode.next;
+            if(currentNode == null){
+                return false;
+            }
         }
         if (currentNode == firstNode) {
             firstNode = firstNode.next;
@@ -158,6 +161,25 @@ public class SortedLinkedList<T extends Comparable<T>> implements SortedListInte
             return false;
         }
         
+    }
+
+    @Override
+    public boolean replace(int anEntryIndex, T entry) {
+        Node currentNode = firstNode;
+        Node replaceNode = new Node(entry);
+        for (int i = 0; i < anEntryIndex && currentNode != null; i++) {
+            currentNode = currentNode.next;
+                  if(currentNode == null){
+                return false;
+            }
+        }
+        if (currentNode == firstNode) {
+            firstNode = replaceNode;
+        }
+        else {
+            currentNode = replaceNode;
+        }
+        return true;
     }
 
 

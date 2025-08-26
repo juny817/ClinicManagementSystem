@@ -227,7 +227,7 @@ public class DoctorPrePutInClass {
         String emergencyContact = systemUI.inputEmergencyContact();
         emergencyContact = emergencyContact.isBlank() ? d.getEmergencyContact() : emergencyContact;
 
-        System.out.println("Current Specialization" + d.getSpecialization());
+        System.out.println("Current Specialization:" + d.getSpecialization());
         System.out.println("1. Pediatrician");
         System.out.println("2. Obsterician");
         System.out.println("3. Cardiologist");
@@ -241,7 +241,7 @@ public class DoctorPrePutInClass {
             }
         }
 
-        System.out.println("Current Qualification" + d.getQualification());
+        System.out.println("Current Qualification:" + d.getQualification());
         System.out.println("1. MBBS");
         System.out.println("2. MD");
         System.out.println("3. PhD");
@@ -254,7 +254,7 @@ public class DoctorPrePutInClass {
 
             }
         }
-        return new Doctor(name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum], Doctor.Specialization.values()[specializationNum]);
+        return new Doctor(name, icNo, User.Gender.values()[genderNum - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum - 2], Doctor.Specialization.values()[specializationNum -1]);
     }
 
     public void previewUpdateDoctorRecord(Doctor d) { //UI
@@ -357,92 +357,35 @@ public class DoctorPrePutInClass {
     }
 
     private void updateDoctorRecord(int i) { //Control
-        Helper.displayTitle();
-        System.out.println("    Update Doctor's Record");
-        System.out.println("(Leave blank if unchange)");
-        System.out.println("Current Name: " + d.getName());
-        String name = inputName();
-        name = name.isBlank() ? p.getName(): name;
-        
-        System.out.println("\nCurrent IC No: " + p.getIcNo());
-        String icNo = inputICNo();
-        icNo = icNo.isBlank() ? p.getIcNo() : icNo;
-        
-        System.out.println("\nCurrent Gender: " + p.getGender());
-        System.out.println("1. Male");
-        System.out.println("2. Female");
-        System.out.println("3. Other");
-        System.out.print("Select gender: ");
-        String gender = scanner.nextLine();
-        int genderNum = p.getGender().ordinal();
-        if (!gender.isBlank()) {
-            try{
-                genderNum = Integer.parseInt(gender) - 1;
-            }catch (NumberFormatException e){
+        Doctor d = inputUpdateDoctorRecord(doctorList.getData(i));
+        previewUpdateDoctorRecord(d);
+        int choice;
+        while (true) {
+            choice = systemUI.getConfirmationChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.replace(i, d);
+                    Helper.displaySuccessfulMessage();
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                    return;
+                }
+
+                default ->
+                    Helper.displayInvalidChoiceMessage();
             }
         }
         
-        System.out.println("\nCurrent Blood Type: " + p.getBloodType());
-        System.out.println("1. A");
-        System.out.println("2. B");
-        System.out.println("3. AB");
-        System.out.println("4. O");
-        System.out.println("5. Unknown");
-        System.out.print("Select blood type: ");
-        String bloodType = scanner.nextLine();
-        int bloodTypeNum = p.getBloodType().ordinal();
-        if (!bloodType.isBlank()) {
-            try{
-                bloodTypeNum = Integer.parseInt(bloodType) - 1;
-            }catch (NumberFormatException e){
-            }
-        }
         
-        System.out.println("\nCurrent Weight: " + p.getWeight() + "kg");
-        System.out.print("Enter weight(kg) : ");
-        String weight = scanner.nextLine();
-        double weightNum = p.getWeight();
-        if (!weight.isBlank()) {
-            try {
-                weightNum = Double.parseDouble(weight);
-            } catch (NumberFormatException e) {
-            }
-        }
         
-        System.out.println("\nCurrent Height: " + p.getHeight() + "cm");
-        System.out.print("Enter height(cm) : ");
-        String height = scanner.nextLine();
-        double heightNum = p.getHeight();
-        if (!height.isBlank()) {
-            try {
-                heightNum = Double.parseDouble(height);
-            } catch (NumberFormatException e) {
-            }
-        }
         
-        System.out.println("\nCurrent Date Of Birth: " + p.getDateOfBirth());
-        String dob = inputDayOfBirth();
-        dob = dob.isBlank() ? p.getDateOfBirth(): dob;
-        
-        System.out.println("\nCurrent Phone No: " + p.getPhoneNo());
-        String phoneNo = inputPhoneNo();
-        phoneNo = phoneNo.isBlank() ? p.getPhoneNo(): phoneNo;
-        
-        System.out.println("\nCurrent Email: " + p.getEmail());
-        String email = inputEmail();
-        email = email.isBlank() ? p.getEmail(): email;
-        
-        System.out.println("\nCurrent Emergency Contact: " + p.getEmergencyContact());
-        String emergencyContact = inputEmergencyContact();
-        emergencyContact = emergencyContact.isBlank() ? p.getEmergencyContact() : emergencyContact;
-        
-        return new Patient(p.getPatientID(), Patient.BloodType.values()[bloodTypeNum], heightNum, weightNum, name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.PATIENT, User.Status.ACTIVE);
     }
     
     // Patient Module - Record Maintenance - Update Patient Preview
-    public void previewUpdatePatientRecord(Patient p){
+    public void previewUpdatePatientRecord(Doctor d){
         System.out.println("\nPatient Record Update Preview");
-        printPatientDetails(p);
+        printDoctorDetails(d);
     }   
     
     // Patient Module - Record Maintenance - Delete Patient Record
