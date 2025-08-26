@@ -62,13 +62,15 @@ public class Doctor extends User implements Comparable<Doctor>{
         this.specialization = specialization;
     }
     
+     public void changeStatus(SortedListInterface<Doctor> doctorList,int i, Appointment.AppointmentStatus s){
+        Appointment a = (Appointment) doctorList.getData(i).appointmentList.getEntry(i);
+        a.setStatus(s);
+    }
+    
     @Override
     public String toString(){
         return  super.toString() + "\nSpecialize on: " +specialization + "\nQualification: " + qualification;
     }
     
-    public void changeStatus(SortedListInterface<Doctor> doctorList,int i, Appointment.AppointmentStatus s){
-        Appointment a = (Appointment) doctorList.getData(i).appointmentList.getEntry(i);
-        a.setStatus(s);
-    }
+   
 }
