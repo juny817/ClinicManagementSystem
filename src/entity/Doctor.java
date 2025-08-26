@@ -6,7 +6,6 @@ package entity;
 
 import adt.ArrayList;
 import adt.ListInterface;
-import adt.SortedLinkedList;
 import adt.SortedListInterface;
 
 /**
@@ -68,4 +67,8 @@ public class Doctor extends User implements Comparable<Doctor>{
         return  super.toString() + "\nSpecialize on: " +specialization + "\nQualification: " + qualification;
     }
     
+    public void changeStatus(SortedListInterface<Doctor> doctorList,int i, Appointment.AppointmentStatus s){
+        Appointment a = (Appointment) doctorList.getData(i).appointmentList.getEntry(i);
+        a.setStatus(s);
+    }
 }

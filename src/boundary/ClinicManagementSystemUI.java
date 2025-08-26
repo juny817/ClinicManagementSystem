@@ -977,7 +977,7 @@ public class ClinicManagementSystemUI {
         String emergencyContact = inputEmergencyContact();
         emergencyContact = emergencyContact.isBlank() ? d.getEmergencyContact() : emergencyContact;
 
-        System.out.println("Current Specialization" + d.getSpecialization());
+        System.out.println("Current Specialization:" + d.getSpecialization());
         System.out.println("1. Pediatrician");
         System.out.println("2. Obsterician");
         System.out.println("3. Cardiologist");
@@ -991,7 +991,7 @@ public class ClinicManagementSystemUI {
             }
         }
 
-        System.out.println("Current Qualification" + d.getQualification());
+        System.out.println("Current Qualification:" + d.getQualification());
         System.out.println("1. MBBS");
         System.out.println("2. MD");
         System.out.println("3. PhD");
@@ -1007,11 +1007,10 @@ public class ClinicManagementSystemUI {
         return new Doctor(name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum], Doctor.Specialization.values()[specializationNum]);
     }
 
-    public void previewUpdateDoctorRecord(Doctor d) { //UI
-        System.out.println("\nPatient Record Update Preview");
+     public void previewUpdateDoctorRecord(Doctor d) { //UI
+        System.out.println("\nDoctor Record Update Preview");
         printDoctorDetails(d);
     }
-
   
     public void displayDoctorRecordMaintenanceList(String outputStr) { //UI
         Helper.displayTitle();

@@ -7,9 +7,7 @@ package boundary;
 import adt.SortedLinkedList;
 import adt.SortedListInterface;
 import entity.Doctor;
-import entity.Patient;
 import entity.User;
-import java.time.LocalDate;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import utility.Helper;
@@ -21,7 +19,6 @@ import utility.Helper;
 public class DoctorPrePutInClass {
 
     Scanner scanner = new Scanner(System.in);
-    private final LocalDate today = LocalDate.now();
     private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
     private ClinicManagementSystemUI systemUI = new ClinicManagementSystemUI();
     private StringBuilder sb = new StringBuilder();
@@ -49,7 +46,7 @@ public class DoctorPrePutInClass {
     public void runDoctorModule() { //Control
         int choice;
         do {
-            choice = systemUI.getDoctorMenuChoice();;
+            choice = systemUI.getDoctorMenuChoice();
             
             switch (choice) {
                 case 0 -> {
@@ -92,16 +89,6 @@ public class DoctorPrePutInClass {
         }
     }
 
- 
-
-    public void addDuty() {
-      
-    }
-
-    public void checkDoctorAvailable() {
-
-    }
-
     public Doctor inputDoctorDetails() { //UI
         Helper.displayTitle();
         System.out.println("    Doctor Registration");
@@ -116,17 +103,16 @@ public class DoctorPrePutInClass {
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
-
     }
 
     public void previewDoctorRegistration(Doctor d) { //UI
         System.out.println("\nDoctor Registration Preview");
         printDoctorDetails(d);
     }
-   public void doctorRecordMaintenance() {
-        systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
-        int choice;
+   public void doctorRecordMaintenance() { //control
+       int choice;
         while(true){
+            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
             choice = systemUI.getDoctorRecordMaintenanceListChoice();
             if(choice == 0){
                 runDoctorModule();
@@ -254,15 +240,14 @@ public class DoctorPrePutInClass {
 
             }
         }
-        return new Doctor(name, icNo, User.Gender.values()[genderNum - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum - 2], Doctor.Specialization.values()[specializationNum -1]);
+        return new Doctor(name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum], Doctor.Specialization.values()[specializationNum]);
     }
 
     public void previewUpdateDoctorRecord(Doctor d) { //UI
-        System.out.println("\nPatient Record Update Preview");
+        System.out.println("\nDoctor Record Update Preview");
         printDoctorDetails(d);
     }
 
-  
     public void displayDoctorRecordMaintenanceList(String outputStr) { //UI
         Helper.displayTitle();
         System.out.println("  Doctor Record Maintenance");
@@ -366,6 +351,7 @@ public class DoctorPrePutInClass {
                 case 1 -> {
                     doctorList.replace(i, d);
                     Helper.displaySuccessfulMessage();
+                    return;
                 }
                 case 2 -> {
                     Helper.displayCancelledMessage();
@@ -377,40 +363,22 @@ public class DoctorPrePutInClass {
             }
         }
         
-        
-        
-        
-    }
-    
-    // Patient Module - Record Maintenance - Update Patient Preview
-    public void previewUpdatePatientRecord(Doctor d){
-        System.out.println("\nPatient Record Update Preview");
-        printDoctorDetails(d);
-    }   
-    
-    // Patient Module - Record Maintenance - Delete Patient Record
-    public int getDeletePatientRecordChoice(){
-        int choice;
-        System.out.println("Confirm delete this patient's record?");
-        System.out.println("1. Confirm");
-        System.out.println("2. Cancel");
-        System.out.print("Enter choice: ");
-        try{
-            choice = scanner.nextInt();
-        }catch(InputMismatchException e){
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-        
     }
 
     private void reportDoctor() { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        
     }
 
-//    public static void main(String[] args) {
-//        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
-//        tryA.runDoctorModule();
-//    }
+    public static void main(String[] args) {
+        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
+        tryA.runDoctorModule();
+    }
+    
+     public void addDuty() {
+      
+    }
+
+    public void checkDoctorAvailable() {
+
+    }
 }
