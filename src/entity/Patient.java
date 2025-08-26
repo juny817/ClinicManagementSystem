@@ -8,7 +8,7 @@ package entity;
  *
  * @author ng jun yong
  */
-public class Patient extends User{
+public class Patient extends User implements Comparable<Patient>{
     
     public enum BloodType{
         A,
@@ -22,15 +22,11 @@ public class Patient extends User{
     private BloodType bloodType;          
     private double height;              
     private double weight;      
-    private int appointmentFrequency = 0;
-
-    public Patient(String patientID, BloodType bloodType, double height, double weight, String name, String icNo, Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, Role role, Status status, int appointmentFrequency) {
-        super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
-        this.patientID = patientID;
-        this.bloodType = bloodType;
-        this.height = height;
-        this.weight = weight;
-        this.appointmentFrequency = appointmentFrequency;
+    private int appointmentCount = 0;
+    
+    // COnstructor for pass into ArrayList adt find or contains function
+    public Patient(String patientID){
+        this(patientID, BloodType.UNKNOWN, 0.0, 0.0, "", "", Gender.OTHER, "", "", "", "", Role.PATIENT, Status.ACTIVE, 0);
     }
     
     public Patient(String patientID, BloodType bloodType, double height, double weight, String name, String icNo, Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, Role role, Status status) {
@@ -39,6 +35,34 @@ public class Patient extends User{
         this.bloodType = bloodType;
         this.height = height;
         this.weight = weight;
+    }
+    
+    public Patient(String patientID, BloodType bloodType, double height, double weight, String name, String icNo, Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, Role role, Status status, int appointmentCount) {
+        super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
+        this.patientID = patientID;
+        this.bloodType = bloodType;
+        this.height = height;
+        this.weight = weight;
+        this.appointmentCount = appointmentCount;
+    }
+    
+    public Patient(Patient other) {
+    super(
+            other.getName(), 
+            other.getIcNo(),
+            other.getGender(), 
+            other.getPhoneNo(),
+            other.getEmail(),
+            other.getDateOfBirth(),
+            other.getEmergencyContact(),
+            other.getRole(),
+            other.getStatus()
+    );
+        this.patientID = other.patientID;
+        this.height = other.height;
+        this.weight = other.weight;
+        this.appointmentCount = other.appointmentCount;
+        this.bloodType = other.bloodType;
     }
     
     public String getPatientID() {
@@ -83,21 +107,21 @@ public class Patient extends User{
                 "\nWeight: " + weight;
     }
     
+    @Override
+    public int compareTo(Patient o) {
+        return this.patientID.compareTo(o.patientID);
+    }
+    
     public double getBMI(){
         double heightInMeter = this.height / 100.0;
         return this.weight / (heightInMeter * heightInMeter);
     }
     
-    public void addAppointmentFreq(){
-        appointmentFrequency++;
+    public void addAppointmentCount(){
+        appointmentCount++;
     }
 
     public int getAppointmentFrequency() {
-        return appointmentFrequency;
+        return appointmentCount;
     }
-
-    public void setAppointmentFrequency(int appointmentFrequency) {
-        this.appointmentFrequency = appointmentFrequency;
-    }
-
 }

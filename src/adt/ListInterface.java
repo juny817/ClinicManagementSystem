@@ -20,5 +20,10 @@ public interface ListInterface<T> {
     public int getNumberOfEntries();
     public boolean isEmpty();
     public boolean isFull();
-    public int size();
+    public ListInterface<T> deepCopy();
+    public ListInterface<T> sortAsc();
+    public ListInterface<T> sortDesc();
+    public ListInterface<T> reverse();
+    public T find(T object);
+    public int indexOf(T object);
 }

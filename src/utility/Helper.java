@@ -33,4 +33,8 @@ public class Helper {
         System.out.println("Successful");
     }
     
+    public static void displayIdNotFoundMessage(){
+        System.out.println("ID not found, please try again");
+    }
+    
 }
