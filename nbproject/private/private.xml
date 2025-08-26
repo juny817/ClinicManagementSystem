@@ -3,12 +3,8 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/control/ClinicManagementSystem.java</file>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/entity/Consultation.java</file>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/control/ManageConsultation.java</file>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/boundary/ManageConsultationUI.java</file>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/adt/SortedArrayList.java</file>
-            <file>file:/C:/Users/LIM11/Downloads/ClinicManagementSystem/src/adt/SortedListInterface.java</file>
+            <file>file:/C:/Users/choon/Documents/NetBeansProjects/ClinicManagementSystem/src/control/ClinicManagementSystem.java</file>
+            <file>file:/C:/Users/choon/Documents/NetBeansProjects/ClinicManagementSystem/src/adt/ArrayStack.java</file>
         </group>
     </open-files>
 </project-private>
