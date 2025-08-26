@@ -112,7 +112,7 @@ public class DoctorPrePutInClass {
         String phoneNo = systemUI.inputPhoneNo();
         String email = systemUI.inputEmail();
         String emergencyContact = systemUI.inputEmergencyContact();
-        String dob = systemUI.inputDayOfBirth().toString();
+        String dob = systemUI.inputDayOfBirth();
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
@@ -212,7 +212,7 @@ public class DoctorPrePutInClass {
             }
         }
         System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
-        String dob = systemUI.inputDayOfBirth().toString();
+        String dob = systemUI.inputDayOfBirth();
         dob = dob.isBlank() ? d.getDateOfBirth() : dob;
 
         System.out.println("\nCurrent Phone No: " + d.getPhoneNo());
@@ -409,8 +409,8 @@ public class DoctorPrePutInClass {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 
-    public static void main(String[] args) {
-        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
-        tryA.runDoctorModule();
-    }
+//    public static void main(String[] args) {
+//        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
+//        tryA.runDoctorModule();
+//    }
 }

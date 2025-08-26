@@ -8,6 +8,8 @@ import entity.Appointment;
 import entity.Appointment.AppointmentType;
 import entity.Doctor;
 import entity.Patient;
+import entity.PatientDiagnosis;
+import entity.PatientDiagnosis.DiagnosisType;
 import entity.Patient.BloodType;
 import entity.User;
 import entity.User.Gender;
@@ -29,6 +31,7 @@ public class ClinicManagementSystemUI {
     Scanner scanner = new Scanner(System.in);
     private static int patientCounter = 0; // counter for patient registration id
     private static int appointmentCounter = 0; // counter for patient appointment id
+    private static int diagnosisCounter = 0; // counter for patient diagnosis id
     private static final String CURRENTDAY = new SimpleDateFormat("yyyyMMdd").format(new Date()); // for generate unique id
     private final LocalDate today = LocalDate.now();
     
@@ -84,7 +87,7 @@ public class ClinicManagementSystemUI {
         int bloodType = selectBloodType();
         double weight = inputWeight();
         double height = inputHeight();
-        String dob = inputDayOfBirth().toString();
+        String dob = inputDayOfBirth();
         String phoneNo = inputPhoneNo();
         String email = inputEmail();
         // String address = inputAddress();
@@ -181,7 +184,7 @@ public class ClinicManagementSystemUI {
         }
         
         System.out.println("\nCurrent Date Of Birth: " + p.getDateOfBirth());
-        String dob = inputDayOfBirth().toString();
+        String dob = inputDayOfBirth();
         dob = dob.isBlank() ? p.getDateOfBirth(): dob;
         
         System.out.println("\nCurrent Phone No: " + p.getPhoneNo());
@@ -232,6 +235,7 @@ public class ClinicManagementSystemUI {
         Helper.displayTitle();
         System.out.println("      Queuing Management");
     }
+       
     
     // Patient Module - Queuing Management - Menu
     public int getQueuingManagementChoice(){
@@ -444,17 +448,10 @@ public class ClinicManagementSystemUI {
         return height;
     }
     
-    public LocalDate inputDayOfBirth(){
-        while (true) {
-            System.out.print("Enter day of birth(yyyy-MM-dd): ");
-            String dateStr = scanner.nextLine();
-
-            try {
-                return LocalDate.parse(dateStr);
-            } catch (DateTimeParseException e) {
-                System.out.println("Invalid date format! Try again (yyyy-MM-dd).");
-            }
-        }
+    public String inputDayOfBirth(){
+        System.out.print("Enter day of birth(yyyy-MM-dd): ");
+        String dateOfBirth = scanner.nextLine();
+        return dateOfBirth;
     }
     
     public String inputPhoneNo(){
@@ -531,217 +528,195 @@ public class ClinicManagementSystemUI {
         }
         return choice;
     }
-    
-    public int getSearchingChoice(){
-        System.out.println("0. Go Back");
-        System.out.println("1. Search patient by ID");
-        System.out.println("2. Select patient from list");
-        int choice = getChoice();
+
+    //Medical Treatment Module
+    public int getMedicalTreatmentMenuChoice(){
+        int choice;
+        
+        Helper.displayTitle();
+        System.out.println("      Medical Treatment Management");
+        System.out.println("0. Main Menu");
+        System.out.println("1. Create Patient Diagnosis");
+        System.out.println("2. Delete Latest Patient Diagnosis");
+        System.out.println("3. Medical Treatment Report");
+        System.out.println("Enter choice: ");
+        
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+        scanner.nextLine();
+        
         return choice;
     }
     
-    public int getPatientListChoice(){
-        System.out.print("Enter patient No. to select(0 - Go Back, A - Ascending Order, D - Descending Order): ");
-        while(true){
-            String input = scanner.nextLine().trim().toUpperCase();
-            switch(input) {
-                case "A" -> {
-                    return -1;
-                }
-                case "D" -> {
-                    return -2;
-                }
-                case "0" -> {
-                    return 0;
-                }
-                case "" ->{}
-                default -> {
-                    try {
-                        int choice = Integer.parseInt(input);
-                        if (choice < 0) {
-                            return -3;
-                        }
-                        return choice;
-                    } catch(NumberFormatException e) {
-                        return -3;
-                    }
-                }
-            }
-        }
-    }
-    
-    public String displaySearchPatientID(){
-        System.out.print("Enter patient ID (0 - Go Back): ");
-        String searchID = scanner.nextLine();
-        return searchID;
-    }
-    
-    // Patient Module - End
-    
-    /*
-    ==============================================
-        Doctor Module
-    */
-    //  Doctor Module- Main Menu
-    
-     public Doctor inputDoctorDetails() { //UI
+    public void diagosisRecord(String outputStr){
         Helper.displayTitle();
-        System.out.println("    Doctor Registration");
-        System.out.println("Fill in doctor details");
-        String name = inputName();
-        String icNo = inputICNo();
-        int gender = selectGender();
-        String phoneNo = inputPhoneNo();
-        String email = inputEmail();
-        String emergencyContact = inputEmergencyContact();
-        String dob = inputDayOfBirth().toString();
-        int specialization = selectSpecialization();
-        int qualification = selectQualification();
-        return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
-
+        System.out.println("       Create Patient Diagosis");
+        listAppointmentQueue(outputStr);
     }
-
-    public void previewDoctorRegistration(Doctor d) { //UI
-        System.out.println("\nDoctor Registration Preview");
-        printDoctorDetails(d);
-    }
-  
-    public int displayDoctorRecordMaintenanceMenu(Doctor d) { //UI
-        Helper.displayTitle();
-        System.out.println("    Doctor Record Maintenance");
-        printDoctorDetails(d);
-        System.out.println("0. Doctor Management Menu");
-        System.out.println("1. Update Record");
-        System.out.println("2. Delete Record");
+    
+    public int getAppoinmentListChoice(){
         int choice;
-        while (true) {
-            try {
-                System.out.print("Enter choice: ");
-                choice = scanner.nextInt();
-                if (choice < 0 || choice > 2) {
-                    scanner.nextLine();
-                    Helper.displayInvalidChoiceMessage();
-                    continue;
-                }
-                scanner.nextLine();
-                break;
-            } catch (InputMismatchException e) {
-                scanner.nextLine();
-                Helper.displayInvalidChoiceMessage();
-            }
+        System.out.print("Enter appointment No. to select(0 - Patient Diagnosis Management Menu): ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
         }
+        scanner.nextLine();
         return choice;
     }
     
-      public int getDeleteDoctorRecordChoice() { //UI
+    public PatientDiagnosis inputDiagnosisRecord(Appointment a){
+        
+        System.out.println("Fill up the patient diagnosis details");
+        String illness = inputIllness();
+        String bloodPressure = inputBloodPressure();
+        String allergies = inputAllergies();
+        String diagnosis = inputDiagnosis();
+        DiagnosisType type = selectDiagnosisType();
+        String medications = inputMedications();
+        
+        
+        return new PatientDiagnosis("", a, illness, bloodPressure, allergies, diagnosis, type, medications);
+    }
+    
+    public String generateDiagnosisID(){
+        diagnosisCounter++;
+        String diagnosisId = String.format("D%s-%04d", CURRENTDAY, diagnosisCounter);
+        return diagnosisId;
+    }
+    
+    public String inputIllness(){
+        System.out.println("Enter the present illness of patient: ");
+        String illness = scanner.nextLine();
+        return illness;
+    }
+    
+    public String inputBloodPressure(){
+        System.out.println("Enter the blood pressure of patient: ");
+        String bloodPressure = scanner.nextLine();
+        return bloodPressure;
+    }
+    
+    public String inputAllergies(){
+        System.out.println("Enter the allergies of patient: ");
+        String allergies = scanner.nextLine();
+        return allergies;
+    }
+    
+    public String inputDiagnosis(){
+        System.out.println("Enter the diagnosis of patient: ");
+        String diagnosis = scanner.nextLine();
+        return diagnosis;
+    }
+    
+    public String inputMedications(){
+        System.out.println("Enter the medications: ");
+        String medications = scanner.nextLine();
+        return medications;
+    }
+    
+    public DiagnosisType selectDiagnosisType(){
+        System.out.println("Diagnosis Type");
+        System.out.println("1. Infectious Diseases");
+        System.out.println("2. Chronic Diseases");
+        System.out.println("3. Skin Condition");
+        System.out.println("4. Mental Health");
+        System.out.print("Select diagnosis type: ");
+        int diagnosisType = scanner.nextInt();
+        if (diagnosisType <= 0 || diagnosisType > 4) {
+            diagnosisType = 4;
+        }
+        scanner.nextLine();
+        
+        return DiagnosisType.values()[diagnosisType - 1];
+    }
+    
+    public void listAllDiagnosis(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s%n", "No.", "Diagnosis ID", "Name", "Present Illness", "Blood Pressure", "Allergies", "Diagnosis", "Diagnosis Type", "Medication");
+        System.out.print(outputStr);
+    }
+    
+    public int getDeleteDiagnosisRecordChoice(){
         int choice;
-        System.out.println("Confirm delete this doctor's record?");
+        System.out.println("Confirm delete this diagnosis record?");
         System.out.println("1. Confirm");
         System.out.println("2. Cancel");
         System.out.print("Enter choice: ");
-        try {
+        try{
             choice = scanner.nextInt();
-        } catch (InputMismatchException e) {
+        }catch(InputMismatchException e){
             choice = -1;
         }
         scanner.nextLine();
+        return choice;
+    }
+
+    public void displayDiagnosisRecordList(String outputStr){
+        Helper.displayTitle();
+        System.out.println("  Diagnosis Record");
+        listAllDiagnosis(outputStr);
+    }
+
+    public int getDiagnosisRecordListChoice(){
+        int choice;
+        System.out.print("Enter diagnosis No. to select(0 - Patient Diagnosis Management Menu): ");
+        try{
+            choice = scanner.nextInt();
+        }catch(InputMismatchException e){
+            choice = -1;
+        }
+         scanner.nextLine();
         return choice;
       }
 
-    public Doctor inputUpdateDoctorRecord(Doctor d) { //UI
-        Helper.displayTitle();
-        System.out.println("    Update Doctor's Record");
-        System.out.println("(Leave blank if unchange)");
-        System.out.println("Current Name: " + d.getName());
-        String name = inputName();
-        name = name.isBlank() ? d.getName() : name;
-
-        System.out.println("\nCurrent IC No: " + d.getIcNo());
-        String icNo = inputICNo();
-        icNo = icNo.isBlank() ? d.getIcNo() : icNo;
-
-        System.out.println("\nCurrent Gender: " + d.getGender());
-        System.out.println("1. Male");
-        System.out.println("2. Female");
-        System.out.println("3. Other");
-        System.out.print("Select gender: ");
-        String gender = scanner.nextLine();
-        int genderNum = d.getGender().ordinal();
-        if (!gender.isBlank()) {
-            try {
-                genderNum = Integer.parseInt(gender) - 1;
-            } catch (NumberFormatException e) {
-            }
+    public void printPatientDiagnosisDetails(PatientDiagnosis pd){
+        if (!pd.getDiagnosisID().isBlank()) {
+            System.out.printf("%-20s: %s\n", "Patient ID", pd.getDiagnosisID());   
         }
-        System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
-        String dob = inputDayOfBirth().toString();
-        dob = dob.isBlank() ? d.getDateOfBirth() : dob;
-
-        System.out.println("\nCurrent Phone No: " + d.getPhoneNo());
-        String phoneNo = inputPhoneNo();
-        phoneNo = phoneNo.isBlank() ? d.getPhoneNo() : phoneNo;
-
-        System.out.println("\nCurrent Email: " + d.getEmail());
-        String email = inputEmail();
-        email = email.isBlank() ? d.getEmail() : email;
-
-        System.out.println("\nCurrent Emergency Contact: " + d.getEmergencyContact());
-        String emergencyContact = inputEmergencyContact();
-        emergencyContact = emergencyContact.isBlank() ? d.getEmergencyContact() : emergencyContact;
-
-        System.out.println("Current Specialization" + d.getSpecialization());
-        System.out.println("1. Pediatrician");
-        System.out.println("2. Obsterician");
-        System.out.println("3. Cardiologist");
-        System.out.println("4. Gastroenterologist");
-        String specialization = scanner.nextLine();
-        int specializationNum = d.getSpecialization().ordinal();
-        if (!specialization.isBlank()) {
-            try {
-                specializationNum = Integer.parseInt(specialization) - 1;
-            } catch (NumberFormatException e) {
-            }
-        }
-
-        System.out.println("Current Qualification" + d.getQualification());
-        System.out.println("1. MBBS");
-        System.out.println("2. MD");
-        System.out.println("3. PhD");
-        String qualification = scanner.nextLine();
-        int qualificationNum = d.getQualification().ordinal();
-        if (!qualification.isBlank()) {
-            try {
-                qualificationNum = Integer.parseInt(qualification) - 1;
-            } catch (NumberFormatException e) {
-
-            }
-        }
-        return new Doctor(name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum], Doctor.Specialization.values()[specializationNum]);
+        System.out.printf("%-20s: %s\n", "Patient Name", pd.getAppointment().getPatient().getName());
+        System.out.printf("%-20s: %s\n", "Present Illness", pd.getPresentIllness());
+        System.out.printf("%-20s: %s\n", "Blood Pressure", pd.getBloodPressure());
+        System.out.printf("%-20s: %s\n", "Allergies", pd.getAllergies());
+        System.out.printf("%-20s: %s\n", "Diagnosis", pd.getDiagnosis());
+        System.out.printf("%-20s: %s\n", "Diagnosis Type", pd.getType());
+        System.out.printf("%-20s: %s\n", "Medications", pd.getMedications());
     }
-
-    public void previewUpdateDoctorRecord(Doctor d) { //UI
-        System.out.println("\nPatient Record Update Preview");
-        printDoctorDetails(d);
-    }
-
-  
-    public void displayDoctorRecordMaintenanceList(String outputStr) { //UI
-        Helper.displayTitle();
-        System.out.println("  Doctor Record Maintenance");
-        listAllDoctor(outputStr);
-    }
-
-    public int getDoctorRecordMaintenanceListChoice() { //UI
+    
+     public int getMedicalTreatmentReportMenuChoice(){
         int choice;
-        System.out.print("Enter Doctor No. to select(0 - Doctor Management Menu): ");
-        try {
+        Helper.displayTitle();
+        System.out.println("       Medical Treatment Report");
+        System.out.println("0. Patient Management Menu");
+        System.out.println("1. Patient Diagnosis Report");
+        System.out.println("2. Medical History Report");
+        System.out.print("Enter choice: ");
+        try{
             choice = scanner.nextInt();
-        } catch (InputMismatchException e) {
+        }catch(InputMismatchException e){
             choice = -1;
         }
         scanner.nextLine();
         return choice;
     }
+     
+     // Patient Module - Report - Patient Registration Report
+    public void displayPatientDiagnosisReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Patient Diagnosis Report");
+        System.out.print(outputString);
+    }
+    
+    // Patient Module - Report - Patient Appointment Report
+    public void displayMedicalHistoryReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Medical History Report");
+        System.out.print(outputString);
+    }
+
 
     public void printDoctorDetails(Doctor d) { //UI
 
@@ -844,4 +819,218 @@ public class ClinicManagementSystemUI {
         scanner.nextLine();
         return choice;
     }
+    
+     public int getSearchingChoice(){
+        System.out.println("0. Go Back");
+        System.out.println("1. Search patient by ID");
+        System.out.println("2. Select patient from list");
+        int choice = getChoice();
+        return choice;
+    }
+    
+    public int getPatientListChoice(){
+        System.out.print("Enter patient No. to select(0 - Go Back, A - Ascending Order, D - Descending Order): ");
+        while(true){
+            String input = scanner.nextLine().trim().toUpperCase();
+            switch(input) {
+                case "A" -> {
+                    return -1;
+                }
+                case "D" -> {
+                    return -2;
+                }
+                case "0" -> {
+                    return 0;
+                }
+                case "" ->{}
+                default -> {
+                    try {
+                        int choice = Integer.parseInt(input);
+                        if (choice < 0) {
+                            return -3;
+                        }
+                        return choice;
+                    } catch(NumberFormatException e) {
+                        return -3;
+                    }
+                }
+            }
+        }
+    }
+    
+    public String displaySearchPatientID(){
+        System.out.print("Enter patient ID (0 - Go Back): ");
+        String searchID = scanner.nextLine();
+        return searchID;
+    }
+    
+    // Patient Module - End
+    
+    /*
+    ==============================================
+        Doctor Module
+    */
+    //  Doctor Module- Main Menu
+    
+     public Doctor inputDoctorDetails() { //UI
+        Helper.displayTitle();
+        System.out.println("    Doctor Registration");
+        System.out.println("Fill in doctor details");
+        String name = inputName();
+        String icNo = inputICNo();
+        int gender = selectGender();
+        String phoneNo = inputPhoneNo();
+        String email = inputEmail();
+        String emergencyContact = inputEmergencyContact();
+        String dob = inputDayOfBirth();
+        int specialization = selectSpecialization();
+        int qualification = selectQualification();
+        return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
+
+    }
+
+    public void previewDoctorRegistration(Doctor d) { //UI
+        System.out.println("\nDoctor Registration Preview");
+        printDoctorDetails(d);
+    }
+  
+    public int displayDoctorRecordMaintenanceMenu(Doctor d) { //UI
+        Helper.displayTitle();
+        System.out.println("    Doctor Record Maintenance");
+        printDoctorDetails(d);
+        System.out.println("0. Doctor Management Menu");
+        System.out.println("1. Update Record");
+        System.out.println("2. Delete Record");
+        int choice;
+        while (true) {
+            try {
+                System.out.print("Enter choice: ");
+                choice = scanner.nextInt();
+                if (choice < 0 || choice > 2) {
+                    scanner.nextLine();
+                    Helper.displayInvalidChoiceMessage();
+                    continue;
+                }
+                scanner.nextLine();
+                break;
+            } catch (InputMismatchException e) {
+                scanner.nextLine();
+                Helper.displayInvalidChoiceMessage();
+            }
+        }
+        return choice;
+    }
+    
+      public int getDeleteDoctorRecordChoice() { //UI
+        int choice;
+        System.out.println("Confirm delete this doctor's record?");
+        System.out.println("1. Confirm");
+        System.out.println("2. Cancel");
+        System.out.print("Enter choice: ");
+        try {
+            choice = scanner.nextInt();
+        } catch (InputMismatchException e) {
+
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+     public Doctor inputUpdateDoctorRecord(Doctor d) { //UI
+        Helper.displayTitle();
+        System.out.println("    Update Doctor's Record");
+        System.out.println("(Leave blank if unchange)");
+        System.out.println("Current Name: " + d.getName());
+        String name = inputName();
+        name = name.isBlank() ? d.getName() : name;
+
+        System.out.println("\nCurrent IC No: " + d.getIcNo());
+        String icNo = inputICNo();
+        icNo = icNo.isBlank() ? d.getIcNo() : icNo;
+
+        System.out.println("\nCurrent Gender: " + d.getGender());
+        System.out.println("1. Male");
+        System.out.println("2. Female");
+        System.out.println("3. Other");
+        System.out.print("Select gender: ");
+        String gender = scanner.nextLine();
+        int genderNum = d.getGender().ordinal();
+        if (!gender.isBlank()) {
+            try {
+                genderNum = Integer.parseInt(gender) - 1;
+            } catch (NumberFormatException e) {
+            }
+        }
+        System.out.println("\nCurrent Date Of Birth: " + d.getDateOfBirth());
+        String dob = inputDayOfBirth();
+        dob = dob.isBlank() ? d.getDateOfBirth() : dob;
+
+        System.out.println("\nCurrent Phone No: " + d.getPhoneNo());
+        String phoneNo = inputPhoneNo();
+        phoneNo = phoneNo.isBlank() ? d.getPhoneNo() : phoneNo;
+
+        System.out.println("\nCurrent Email: " + d.getEmail());
+        String email = inputEmail();
+        email = email.isBlank() ? d.getEmail() : email;
+
+        System.out.println("\nCurrent Emergency Contact: " + d.getEmergencyContact());
+        String emergencyContact = inputEmergencyContact();
+        emergencyContact = emergencyContact.isBlank() ? d.getEmergencyContact() : emergencyContact;
+
+        System.out.println("Current Specialization" + d.getSpecialization());
+        System.out.println("1. Pediatrician");
+        System.out.println("2. Obsterician");
+        System.out.println("3. Cardiologist");
+        System.out.println("4. Gastroenterologist");
+        String specialization = scanner.nextLine();
+        int specializationNum = d.getSpecialization().ordinal();
+        if (!specialization.isBlank()) {
+            try {
+                specializationNum = Integer.parseInt(specialization) - 1;
+            } catch (NumberFormatException e) {
+            }
+        }
+
+        System.out.println("Current Qualification" + d.getQualification());
+        System.out.println("1. MBBS");
+        System.out.println("2. MD");
+        System.out.println("3. PhD");
+        String qualification = scanner.nextLine();
+        int qualificationNum = d.getQualification().ordinal();
+        if (!qualification.isBlank()) {
+            try {
+                qualificationNum = Integer.parseInt(qualification) - 1;
+            } catch (NumberFormatException e) {
+
+            }
+        }
+        return new Doctor(name, icNo, User.Gender.values()[genderNum], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualificationNum], Doctor.Specialization.values()[specializationNum]);
+    }
+
+    public void previewUpdateDoctorRecord(Doctor d) { //UI
+        System.out.println("\nPatient Record Update Preview");
+        printDoctorDetails(d);
+    }
+
+  
+    public void displayDoctorRecordMaintenanceList(String outputStr) { //UI
+        Helper.displayTitle();
+        System.out.println("  Doctor Record Maintenance");
+        listAllDoctor(outputStr);
+    }
+
+    public int getDoctorRecordMaintenanceListChoice() { //UI
+        int choice;
+        System.out.print("Enter Doctor No. to select(0 - Doctor Management Menu): ");
+        try {
+            choice = scanner.nextInt();
+        } catch (InputMismatchException e) {
+            choice = -1;
+        }
+        scanner.nextLine();
+        return choice;
+    }
+
+    
+
 }

@@ -7,6 +7,7 @@ package adt;
 /**
  *
  * @author choon
+ * @param <T>
  */
 public class ArrayStack<T> implements StackInterface<T> {
 
@@ -25,34 +26,22 @@ public class ArrayStack<T> implements StackInterface<T> {
 
   @Override
   public void push(T newEntry) {
-    topIndex++;
-
-    if (topIndex < array.length) {
+    if (topIndex < array.length - 1) {
+      topIndex++;
       array[topIndex] = newEntry;
     }
   }
 
-  @Override
-  public T peek() {
-    T top = null;
 
-    if (!isEmpty()) {
-      top = array[topIndex];
-    }
-
-    return top;
-  } 
 
   @Override
   public T pop() {
     T top = null;
-    System.out.println(top);
+    
     if (!isEmpty()) {
       top = array[topIndex];
       array[topIndex] = null;
       topIndex--;
-      
-     
     } // end if
     
     return top;
@@ -66,18 +55,49 @@ public class ArrayStack<T> implements StackInterface<T> {
   @Override
   public void clear() {
     topIndex = -1;
-  } 
+  }
   
   @Override
-  public void printAll(){
-    T all;
-    int index = topIndex;
-    
-    while(!isEmpty()){
-        all = array[index];
-        index--; 
-        System.out.println(all);
+  public T peek(){
+    if (isEmpty()) {
+        return null;
+    }
+    else {
+        return array[topIndex]; // Return the top element
     }
   }
   
-} 
+  @Override
+  public int getArrayLength(){
+      return array.length;
+  }
+  
+  // Add method to get current stack size
+  public int getSize() {
+      return topIndex + 1;
+  }
+  
+  // Add method to check if stack is full
+  public boolean isFull() {
+      return topIndex == array.length - 1;
+  }
+  
+  // Add method to get all elements as array
+  public T[] toArray(T[] array) {
+      if (isEmpty()) {
+          return array;
+      }
+      
+      int size = getSize();
+      if (array.length < size) {
+          array = (T[]) new Object[size];
+      }
+      
+      for (int i = 0; i < size; i++) {
+          array[i] = this.array[i];
+      }
+      
+      return array;
+  }
+
+}
