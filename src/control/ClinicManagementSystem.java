@@ -44,6 +44,7 @@ public class ClinicManagementSystem {
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
+        Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
     }
     
     // System Start
