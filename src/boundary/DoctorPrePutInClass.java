@@ -8,7 +8,6 @@ import adt.SortedLinkedList;
 import adt.SortedListInterface;
 import entity.Doctor;
 import entity.User;
-import java.time.LocalDate;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import utility.Helper;
@@ -20,7 +19,6 @@ import utility.Helper;
 public class DoctorPrePutInClass {
 
     Scanner scanner = new Scanner(System.in);
-    private final LocalDate today = LocalDate.now();
     private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
     private ClinicManagementSystemUI systemUI = new ClinicManagementSystemUI();
     private StringBuilder sb = new StringBuilder();
@@ -48,7 +46,7 @@ public class DoctorPrePutInClass {
     public void runDoctorModule() { //Control
         int choice;
         do {
-            choice = systemUI.getDoctorMenuChoice();;
+            choice = systemUI.getDoctorMenuChoice();
             
             switch (choice) {
                 case 0 -> {
@@ -91,16 +89,6 @@ public class DoctorPrePutInClass {
         }
     }
 
- 
-
-    public void addDuty() {
-      
-    }
-
-    public void checkDoctorAvailable() {
-
-    }
-
     public Doctor inputDoctorDetails() { //UI
         Helper.displayTitle();
         System.out.println("    Doctor Registration");
@@ -115,17 +103,16 @@ public class DoctorPrePutInClass {
         int specialization = selectSpecialization();
         int qualification = selectQualification();
         return new Doctor(name, icNo, User.Gender.values()[gender - 1], phoneNo, email, dob, emergencyContact, User.Role.DOCTOR, User.Status.ACTIVE, Doctor.Qualification.values()[qualification - 1], Doctor.Specialization.values()[specialization-1]);
-
     }
 
     public void previewDoctorRegistration(Doctor d) { //UI
         System.out.println("\nDoctor Registration Preview");
         printDoctorDetails(d);
     }
-   public void doctorRecordMaintenance() {
-        systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
-        int choice;
+   public void doctorRecordMaintenance() { //control
+       int choice;
         while(true){
+            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
             choice = systemUI.getDoctorRecordMaintenanceListChoice();
             if(choice == 0){
                 runDoctorModule();
@@ -226,7 +213,7 @@ public class DoctorPrePutInClass {
         String emergencyContact = systemUI.inputEmergencyContact();
         emergencyContact = emergencyContact.isBlank() ? d.getEmergencyContact() : emergencyContact;
 
-        System.out.println("Current Specialization" + d.getSpecialization());
+        System.out.println("Current Specialization:" + d.getSpecialization());
         System.out.println("1. Pediatrician");
         System.out.println("2. Obsterician");
         System.out.println("3. Cardiologist");
@@ -240,7 +227,7 @@ public class DoctorPrePutInClass {
             }
         }
 
-        System.out.println("Current Qualification" + d.getQualification());
+        System.out.println("Current Qualification:" + d.getQualification());
         System.out.println("1. MBBS");
         System.out.println("2. MD");
         System.out.println("3. PhD");
@@ -257,11 +244,10 @@ public class DoctorPrePutInClass {
     }
 
     public void previewUpdateDoctorRecord(Doctor d) { //UI
-        System.out.println("\nPatient Record Update Preview");
+        System.out.println("\nDoctor Record Update Preview");
         printDoctorDetails(d);
     }
 
-  
     public void displayDoctorRecordMaintenanceList(String outputStr) { //UI
         Helper.displayTitle();
         System.out.println("  Doctor Record Maintenance");
@@ -356,15 +342,43 @@ public class DoctorPrePutInClass {
     }
 
     private void updateDoctorRecord(int i) { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        Doctor d = inputUpdateDoctorRecord(doctorList.getData(i));
+        previewUpdateDoctorRecord(d);
+        int choice;
+        while (true) {
+            choice = systemUI.getConfirmationChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.replace(i, d);
+                    Helper.displaySuccessfulMessage();
+                    return;
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                    return;
+                }
+
+                default ->
+                    Helper.displayInvalidChoiceMessage();
+            }
+        }
+        
     }
 
     private void reportDoctor() { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        
     }
 
-//    public static void main(String[] args) {
-//        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
-//        tryA.runDoctorModule();
-//    }
+    public static void main(String[] args) {
+        DoctorPrePutInClass tryA = new DoctorPrePutInClass();
+        tryA.runDoctorModule();
+    }
+    
+     public void addDuty() {
+      
+    }
+
+    public void checkDoctorAvailable() {
+
+    }
 }

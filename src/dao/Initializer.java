@@ -159,4 +159,11 @@ public class Initializer {
         
         return doctorList;
     }
+    
+    public static void initializeDoctorAppointment(SortedListInterface<Doctor> doctorList,QueueInterface<Appointment> queueList){
+        for(int i= 0; i< 8 ; i++){
+        doctorList.getData(i).addAppointment(queueList.dequeue());
+        }
+        
+    } 
 }

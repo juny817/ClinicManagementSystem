@@ -47,8 +47,12 @@ public class ClinicManagementSystem {
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
+
         
         manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+
+        Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+
     }
     
     // System Start
@@ -925,29 +929,50 @@ public class ClinicManagementSystem {
         }while(choice != 1 && choice != 2);
     }
 
-    private void updateDoctorRecord(int i) { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+     private void updateDoctorRecord(int i) { //Control
+        Doctor d = systemUI.inputUpdateDoctorRecord(doctorList.getData(i));
+        systemUI.previewUpdateDoctorRecord(d);
+        int choice;
+        while (true) {
+            choice = systemUI.getConfirmationChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.replace(i, d);
+                    Helper.displaySuccessfulMessage();
+                    return;
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                    return;
+                }
+
+                default ->
+                    Helper.displayInvalidChoiceMessage();
+            }
+        }
+        
     }
 
     private void reportDoctor() { //Control
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
     
-    public void runDoctorModule() { //Control
+ public void runDoctorModule() { //Control
         int choice;
         do {
-            choice = systemUI.getDoctorMenuChoice();;
+            choice = systemUI.getDoctorMenuChoice();
             
             switch (choice) {
-                case 0 -> {}
+                case 0 -> {
+                }
                 case 1 ->
                     doctorRegistration();
                 case 2 ->
                     doctorRecordMaintenance();
 //                case 3 ->
-////                    systemUI.addDuty();
+//                    addDuty();
 //                case 4 ->
-////                    systemUI.checkDoctorAvailable();
+//                    checkDoctorAvailable();
 //                case 5->
 //                    reportDoctor();
                 default ->
@@ -977,10 +1002,10 @@ public class ClinicManagementSystem {
         }
         }
     }
-     public void doctorRecordMaintenance() {
-        systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
-        int choice;
+     public void doctorRecordMaintenance() { //control
+       int choice;
         while(true){
+            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
             choice = systemUI.getDoctorRecordMaintenanceListChoice();
             if(choice == 0){
                 runDoctorModule();

@@ -21,5 +21,6 @@ public interface SortedListInterface<T extends Comparable<T>> {
     public T retrive(T anEntry);
     public T getData(int position);
     public boolean remove(int anEntryIndex);
+    public boolean replace(int anEntryIndex, T entry);
     //add new operation here
 }
