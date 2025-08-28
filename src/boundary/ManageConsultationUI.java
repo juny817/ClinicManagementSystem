@@ -1,14 +1,15 @@
 package boundary;
 
-import adt.CircularLinkedQueue;
-import adt.QueueInterface;
+/**
+ *
+ * @author lim yong zhe
+ */
+
 import entity.Consultation;
-import entity.Patient;
 import entity.Doctor;
 import entity.Appointment;
 import control.ManageConsultation;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
@@ -21,7 +22,6 @@ public class ManageConsultationUI {
     private ManageConsultation manageConsultation;
     private Scanner sc;
 
-    private QueueInterface<Appointment> consultationAppointmentQueue;
     
     public ManageConsultationUI(ManageConsultation manageConsultation) {
         this.manageConsultation = manageConsultation;
@@ -61,17 +61,17 @@ public class ManageConsultationUI {
         return input;
     }
 
-
+    //consultation management menu
     public void start() {
         int choice;
         do {
             System.out.println("\n--- Consultation Management ---");
             System.out.println("1. Quick Add Consultation from Appointment");
-            System.out.println("2. Manual Add Consultation from Appointment");
-            System.out.println("3. View Consultations");
-            System.out.println("4. Search Consultation by ID");
-            System.out.println("5. Update Consultation Notes");
-            System.out.println("6. Delete Consultation");
+            System.out.println("2. View Consultations");
+            System.out.println("3. Search Consultation by ID");
+            System.out.println("4. Update Consultation Notes");
+            System.out.println("5. Delete Consultation");
+            System.out.println("6. Consultation Summary Reports");
             System.out.println("0. Exit");
             choice = readIntInput("Enter choice: ", 0, 7);
 
@@ -81,22 +81,19 @@ public class ManageConsultationUI {
                     addConsultationUI();
                     break;
                 case 2:
-                    manualAddConsultationUI();
-                    break;
-                case 3:
                     viewConsultationsUI();
                     break;
-                case 4:
+                case 3:
                     searchConsultationUI();
                     break;
-                case 5:
+                case 4:
                     updateConsultationNotesUI();
                     break;
-                case 6:
+                case 5:
                     deleteConsultationUI();
                     break;
-                case 7: 
-                   // reportConsultationUI();
+                case 6: 
+                    reportConsultationUI();
                     break;
                 case 0:
                     System.out.println("Exiting Consultation Management.");
@@ -107,108 +104,63 @@ public class ManageConsultationUI {
 
         } while (choice != 0);
     }
-
+    
+    
+    // add consultation from appointment
     private void addConsultationUI() {
         System.out.println("=== Quick Add Consultation ===");
-        
-         System.out.println("Consultation Appointment Queue");
-         
-         QueueInterface<Appointment> queue = manageConsultation.getConsultationAppointmentQueue();
-         System.out.println(queue.toString(15)); 
-         
-         if (queue.isEmpty()) {
+
+        int queueSize = manageConsultation.printConsultationQueueNumbered();
+        if (queueSize == 0) {
             System.out.println("No consultation appointments in the queue.");
             return;
         }
 
-         String confirm = "";
-         while (true) {
-                System.out.print("Proceed to accept the first appointment on the list? (Y = Yes / N = No): ");
-                confirm = sc.nextLine().trim().toUpperCase();
+        String confirm = "";
+        while (true) {
+            System.out.print("Proceed to accept the first appointment on the list? (Y = Yes / N = No): ");
+            confirm = sc.nextLine().trim().toUpperCase();
 
-                if (confirm.equals("Y") || confirm.equals("N")) {
-                    break; // 
-                } else {
-                    System.out.println("Invalid input. Please enter 'Y' for Yes or 'N' for No.");
-                }
+            if (confirm.equals("Y") || confirm.equals("N")) {
+                break;
+            } else {
+                System.out.println("Invalid input. Please enter 'Y' for Yes or 'N' for No.");
+            }
         }
 
         if (confirm.equals("N")) {
-                System.out.println("Operation cancelled. Returning to menu...");
-                return;
+            System.out.println("Operation cancelled. Returning to menu...");
+            return;
         }
-    
-        Appointment appointment = queue.dequeue();
 
-        
-        System.out.println("Using Appointment: " + appointment.getAppointmentId());
+        // get the first appointment 
+        Appointment appointment = manageConsultation.getNextAppointment();
+        if (appointment == null) {
+            System.out.println("No consultation appointments available.");
+            return;
+        }
+
+        System.out.println("\nUsing Appointment:");
+        System.out.println("ID: " + appointment.getAppointmentId());
         System.out.println("Patient: " + appointment.getPatient().getName());
         System.out.println("Purpose: " + appointment.getPurpose());
 
-       
+        // read doctor and notes
         String doctorName = readNonEmptyString("Enter doctor name: ");
-
-        
         Doctor doctor = new Doctor(doctorName, "", Gender.MALE, "", "", "", "", Role.DOCTOR, Status.ACTIVE, null, null);
 
-        
         String notes = readNonEmptyString("Enter consultation notes: ");
 
+        // add consultation 
         String consultationId = "C" + (manageConsultation.getNumberOfConsultations() + 1);
         Consultation consultation = new Consultation(consultationId, appointment, doctor, notes);
-
         manageConsultation.addConsultation(consultation);
-        System.out.println("Consultation added successfully!");
+
+        System.out.println("\nConsultation added successfully!");
         System.out.println(consultation);
     }
 
-   // Manually add consultation
-    private void manualAddConsultationUI() {
-        System.out.println("=== Manual Add Consultation ===");
-        System.out.println("Consultation Appointment Queue");
 
-        // Print queue with numbers
-        int count = manageConsultation.printConsultationQueueNumbered();
-        if (count == 0) return;
-
-        // Ask user to choose an appointment
-        System.out.print("Enter the number of the appointment to add as consultation: ");
-        int choice = sc.nextInt();
-        sc.nextLine(); 
-
-        if (choice < 1 || choice > count) {
-            System.out.println("Invalid choice! Returning to menu...");
-            return;
-        }
-
-        // Retrieve chosen appointment
-        Appointment selectedAppointment = manageConsultation.getAppointmentByIndex(choice);
-        if (selectedAppointment == null) {
-            System.out.println("Error: Appointment not found.");
-            return;
-        }
-
-        // Ask for doctor name and notes
-        
-        String doctorName = readNonEmptyString("Enter doctor name: ");
-        Doctor doctor = new Doctor(doctorName, "", Gender.MALE, "", "", "", "", Role.DOCTOR, Status.ACTIVE, null, null);
-
-        
-        String notes = readNonEmptyString("Enter consultation notes: ");
-
-        // Build and save consultation
-        String consultationId = "C" + (manageConsultation.getNumberOfConsultations() + 1);
-        Consultation consultation = new Consultation(consultationId, selectedAppointment, doctor, notes);
-        manageConsultation.addConsultation(consultation);
-
-        // Remove the selected appointment from the queue
-        manageConsultation.removeAppointment(selectedAppointment);
-
-        System.out.println("Consultation added successfully:\n" + consultation);
-    }
-    
-    
-   
     private LocalDate readDateInput(String prompt) {
         LocalDate date = null;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -277,7 +229,8 @@ public class ManageConsultationUI {
             System.out.println("Consultation not found.");
         }
     }
-
+    
+    //update consultation notes vis consultation ID
     private void updateConsultationNotesUI() {
         String id = readNonEmptyString("Enter Consultation ID: ");
 
@@ -292,14 +245,69 @@ public class ManageConsultationUI {
         }
     }
 
+    //delete consultation via consultation ID
     private void deleteConsultationUI() {
         String id = readNonEmptyString("Enter Consultation ID: ");
 
-        boolean deleted = manageConsultation.deleteConsultation(id);
-        if (deleted) {
-            System.out.println("Consultation deleted successfully!");
-        } else {
+       Consultation c = manageConsultation.searchConsultation(id);
+        if (c == null) {
             System.out.println("Consultation not found.");
+            return;
+        }
+
+        //validation
+        System.out.println("You are about to delete the following consultation:");
+        System.out.println(c);
+        String confirm = readNonEmptyString("Type 'yes' to confirm deletion: ");
+        if (confirm.equalsIgnoreCase("yes")) {
+            boolean deleted = manageConsultation.deleteConsultation(id);
+            if (deleted) {
+                System.out.println("Consultation deleted successfully!");
+            } else {
+                System.out.println("Error: Could not delete consultation.");
+            }
+        } else {
+            System.out.println("Deletion cancelled.");
         }
     }
+    
+    //summary reports for consultations
+    private void reportConsultationUI() {
+        int choice;
+        do {
+            System.out.println("\n--- Consultation Summary Report ---");
+            System.out.println("1. Patient Consultation History Report");
+            System.out.println("2. Common Health Concerns Report");
+            System.out.println("0. Back");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+            sc.nextLine(); 
+
+            switch (choice) {
+                case 1:
+                    patientConsultationHistoryUI();
+                    break;
+                case 2:
+                    commonHealthConcernsUI();
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        } while (choice != 0);
+    }
+
+    private void patientConsultationHistoryUI() {
+        System.out.print("Enter patient name to view history: ");
+        String name = sc.nextLine().trim();
+
+        manageConsultation.generatePatientHistoryReport(name);
+    }
+
+    private void commonHealthConcernsUI() {
+        manageConsultation.generateConsultationsByPurposeReport();
+    }
+
+   
 }

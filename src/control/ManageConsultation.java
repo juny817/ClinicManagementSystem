@@ -1,5 +1,10 @@
 package control;
 
+/**
+ *
+ * @author lim yong zhe
+ */
+
 import adt.SortedArrayInterface;
 import adt.SortedArrayList;
 import adt.QueueInterface;
@@ -8,7 +13,6 @@ import entity.Patient;
 import entity.Doctor;
 import entity.Appointment;
 import java.time.LocalDate;
-import adt.CircularLinkedQueue;
 
 public class ManageConsultation {
 
@@ -21,31 +25,39 @@ public class ManageConsultation {
     }
 
     
-    // Add consultation (from appointment)
+    // add consultation (from appointment)
     public boolean addConsultation(Consultation consultation) {
         return consultations.add(consultation);
     }
     
+    /* outdated code
     public Consultation addConsultation(Appointment appointment, Doctor doctor, String notes) {
         String consultationId = "C" + (consultations.getNumberOfEntries() + 1);
         Consultation consultation = new Consultation(consultationId, appointment, doctor, notes);
         consultations.add(consultation);
         return consultation;
     }
+    */
+    
+    public int printConsultationQueueNumbered() {
+        if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) {
+            System.out.println("No appointments available.");
+            return 0;
+        }
 
-
-
-     // expose queue to UI
-    public QueueInterface<Appointment> getConsultationAppointmentQueue() {
-        return consultationAppointmentQueue;
+        Appointment[] arr = consultationAppointmentQueue.toArray(new Appointment[consultationAppointmentQueue.getSize()]);
+        for (int i = 0; i < arr.length; i++) {
+            System.out.println((i + 1) + ". " + arr[i]);
+        }
+        return arr.length;
     }
 
-    
 
     public int getNumberOfConsultations() {
         return consultations.getNumberOfEntries();
     }
 
+    
      public Appointment getNextAppointment() {
         if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) {
             return null;
@@ -54,67 +66,38 @@ public class ManageConsultation {
     }
      
      
-    // Return the appointment at a 1-based index from the consultation queue.
-    // Uses toArray() so we don't modify the queue and we don't need Iterable.
-    public Appointment getAppointmentByIndex(int index) {
-        if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) return null;
-        int size = consultationAppointmentQueue.getSize();
-        if (index < 1 || index > size) return null;
-
-        Appointment[] arr = consultationAppointmentQueue.toArray(new Appointment[size]);
-        return arr[index - 1];
-    }
-
-    // Utility: print the queue with numbers and return how many items were printed.
-    public int printConsultationQueueNumbered() {
-        if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) {
-            System.out.println("No appointments available.");
-            return 0;
-        }
-        Appointment[] arr = consultationAppointmentQueue.toArray(new Appointment[consultationAppointmentQueue.getSize()]);
-        for (int i = 0; i < arr.length; i++) {
-            System.out.println((i + 1) + ". " + arr[i]);
-        }
-        return arr.length;
-    }
-
-    public boolean removeAppointment(Appointment target) {
-        if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) {
-            return false;
-        }
-
-        int size = consultationAppointmentQueue.getSize();
-        Appointment[] arr = consultationAppointmentQueue.toArray(new Appointment[size]);
-
-        // clear the queue and rebuild it without the target
-        consultationAppointmentQueue.clear();
-
-        boolean removed = false;
-        for (Appointment appt : arr) {
-            if (!removed && appt.equals(target)) {
-                removed = true; // skip 
-            } else {
-                consultationAppointmentQueue.enqueue(appt);
-            }
-        }
-
-        return removed;
-    }
-
-     
-    // View all consultations
+    // view all consultations
     public void viewConsultations() {
         if (consultations.isEmpty()) {
-            System.out.println("No consultations available.");
-        } else {
-            for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
-                System.out.println(consultations.getEntry(i));
-                System.out.println("------------------------");
-            }
+            System.out.println("No consultations found.");
+            return;
+        }
+
+        System.out.println("=== Consultation Records ===");
+        System.out.printf("%-6s %-15s %-12s %-12s %-6s %-15s %-30s %-20s%n",
+                "ID", "AppointmentID", "Patient", "Date", "Time", "Doctor", "Purpose", "Notes");
+        System.out.println("---------------------------------------------------------------------------------------------------------------");
+
+        for (int i = 0; i <= consultations.getNumberOfEntries(); i++) {
+            Consultation c = consultations.getEntry(i);
+            if (c == null)continue;
+            
+            Appointment a = c.getAppointment();
+            
+            System.out.printf("%-6s %-15s %-12s %-12s %-6s %-15s %-30s %-20s%n",
+                    c.getConsultationId(),
+                    a.getAppointmentId(),
+                    a.getPatient().getName(),
+                    a.getAppointmentDate(),
+                    a.getAppointmentTime(),
+                    c.getDoctor().getName(),
+                    a.getPurpose(),
+                    c.getNotes());
         }
     }
 
-    // View consultations on a specific date
+
+    // view consultations on a specific date
     public void viewConsultationsByDate(LocalDate date) {
         boolean found = false;
         System.out.println("\n--- Consultations on " + date + " ---");
@@ -131,28 +114,50 @@ public class ManageConsultation {
         }
     }
 
-
-    
-    // View consultations within a date range
+    // view consultations within a date range
     public void viewConsultationsByDateRange(LocalDate startDate, LocalDate endDate) {
         boolean found = false;
         System.out.println("\n--- Consultations from " + startDate + " to " + endDate + " ---");
+
+        
+        System.out.printf("%-6s %-14s %-12s %-12s %-6s %-14s %-30s %-20s\n",
+                          "ID", "AppointmentID", "Patient", "Date", "Time", "Doctor", "Purpose", "Notes");
+        System.out.println("---------------------------------------------------------------------------------------------------------------");
+
         for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
             Consultation c = consultations.getEntry(i);
-            LocalDate cDate = c.getAppointment().getAppointmentDate();
+            if (c == null) continue;
+
+            Appointment a = c.getAppointment();
+            LocalDate cDate = a.getAppointmentDate();
+
             if ((cDate.isEqual(startDate) || cDate.isAfter(startDate)) &&
                 (cDate.isEqual(endDate) || cDate.isBefore(endDate))) {
-                System.out.println(c);
-                System.out.println("------------------------");
+
+                System.out.printf("%-6s %-14s %-12s %-12s %-6s %-14s %-30s %-20s\n",
+                        c.getConsultationId(),
+                        a.getAppointmentId(),
+                        a.getPatient().getName(),
+                        a.getAppointmentDate(),
+                        a.getAppointmentTime(),
+                        c.getDoctor().getName(),
+                        a.getPurpose(),
+                        c.getNotes()
+                );
+
                 found = true;
             }
         }
+
         if (!found) {
             System.out.println("No consultations found in this date range.");
         }
     }
 
-    // Search consultation by ID
+    
+    
+
+    // search consultation by ID
     public Consultation searchConsultation(String consultationId) {
         for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
             Consultation c = consultations.getEntry(i);
@@ -163,7 +168,7 @@ public class ManageConsultation {
         return null;
     }
 
-    // Update consultation notes by ID
+    // update consultation notes by ID
     public boolean updateConsultationNotes(String consultationId, String newNotes) {
         Consultation c = searchConsultation(consultationId);
         if (c != null) {
@@ -173,7 +178,7 @@ public class ManageConsultation {
         return false;
     }
 
-    // Delete consultation by ID
+    // delete consultation by ID
     public boolean deleteConsultation(String consultationId) {
         for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
             Consultation c = consultations.getEntry(i);
@@ -184,18 +189,76 @@ public class ManageConsultation {
         }
         return false;
     }
+    
 
-    // Get consultations by patient
-    public SortedArrayList<Consultation> getConsultationsByPatient(Patient patient) {
-        SortedArrayList<Consultation> result = new SortedArrayList<>();
+    // patient consultation history report by patient name
+    public void generatePatientHistoryReport(String patientName) {
+        boolean found = false;
+        System.out.println("\n=== Consultation History for " + patientName + " ===");
+
         for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
             Consultation c = consultations.getEntry(i);
-            if (c.getAppointment().getPatient().equals(patient)) {
-                result.add(c);
+            Patient p = c.getAppointment().getPatient();
+
+            if (p.getName().equalsIgnoreCase(patientName)) {
+                System.out.println(c);
+                System.out.println("------------------------");
+                found = true;
             }
         }
-        return result;
+
+        if (!found) {
+            System.out.println("No consultations found for " + patientName);
+        }
+}
+
+    // common health concerns report
+    public void generateConsultationsByPurposeReport() {
+        if (consultations.isEmpty()) {
+            System.out.println("No consultations available.");
+            return;
+        }
+
+        System.out.println("\n=== Common Health Concerns Report ===");
+
+        // simple arrays
+        String[] purposes = new String[consultations.getNumberOfEntries()];
+        int[] counts = new int[purposes.length];
+        int uniqueCount = 0;
+
+        for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
+            String purpose = consultations.getEntry(i).getAppointment().getPurpose();
+
+            // check if purpose already exists
+            boolean exists = false;
+            for (int j = 0; j < uniqueCount; j++) {
+                if (purposes[j].equalsIgnoreCase(purpose)) {
+                    counts[j]++;
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists) {
+                purposes[uniqueCount] = purpose;
+                counts[uniqueCount] = 1;
+                uniqueCount++;
+            }
+        }
+
+        int maxIndex = 0;
+         
+        // print results
+        for (int i = 0; i < uniqueCount; i++) {
+            System.out.println(purposes[i] + " : " + counts[i] + " consultations");
+            if (counts[i] > counts[maxIndex]) {
+            maxIndex = i;
+            }
+        }
+        // Print highest count message
+        System.out.println("\n[" + purposes[maxIndex] + "] has the highest count among the health concerns, showing " 
+                           + counts[maxIndex] + " cases.");
+        
     }
     
-   
 }

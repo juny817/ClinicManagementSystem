@@ -6,7 +6,7 @@ package adt;
 
 /**
  *
- * @author LIM11
+ * @author lim yong zhe
  */
 
 public class SortedArrayList<T extends Comparable<T>> implements SortedArrayInterface<T> {
