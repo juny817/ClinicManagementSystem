@@ -44,7 +44,7 @@ public class ClinicManagementSystem {
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
-        Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+        //Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
     }
     
     // System Start
@@ -669,6 +669,7 @@ public class ClinicManagementSystem {
         return (double)(num * 100) / ttl;
     }
     
+    // Medical Treatment Module
     public void runMedicalTreatmentModule(){
         int choice;
         do {
@@ -677,7 +678,8 @@ public class ClinicManagementSystem {
                 case 0 -> {}
                 case 1 -> createDiagnosis();
                 case 2 -> diagnosisDeletion();
-                case 3 -> medicalTreatmentReportMenu();
+                case 3 -> allPatientDiagnosis();
+                case 4 -> medicalTreatmentReportMenu();
                 default -> Helper.displayInvalidChoiceMessage();
             }
         } while (choice != 0);
@@ -691,9 +693,9 @@ public class ClinicManagementSystem {
         systemUI.diagosisRecord(getAppoinmentOutputString());
         int choice;
         while(true) {
-            choice = systemUI.getAppoinmentListChoice();        
-            if (choice > 0 && choice <= appointments.length) {
-                Appointment a = appointments[choice - 1];
+            int selection = systemUI.getAppoinmentListChoice();        
+            if (selection > 0 && selection <= appointments.length) {
+                Appointment a = appointments[selection - 1];
                 
                 PatientDiagnosis pd = systemUI.inputDiagnosisRecord(a);
                 systemUI.printPatientDiagnosisDetails(pd);
@@ -712,7 +714,7 @@ public class ClinicManagementSystem {
                     default -> Helper.displayInvalidChoiceMessage();
                 }
             } 
-            else if (choice == 0) {
+            else if (selection == 0) {
                 return;
             }
             else {
@@ -729,8 +731,8 @@ public class ClinicManagementSystem {
         Appointment a;
         for (int i = 0; i < appointments.length; i++) {
             a = appointments[i];
-            sb.append(String.format("%-4s %-14s %-20s %-20s %-10s%n", 
-     (i + 1) + ".", a.getAppointmentId(), a.getPatient().getName(), a.getAppointmentDate(), a.getAppointmentTime(), a.getPurpose()));
+            sb.append(String.format("%-4s %-14s %-20s %-20s %-20s %-20s %-15s%n", 
+     (i + 1) + ".", a.getAppointmentId(), a.getPatient().getName(), a.getAppointmentDate(), a.getAppointmentTime(), a.getType(), a.getPurpose()));
         }
         String outputStr = sb.toString();
         sb.setLength(0);
@@ -778,22 +780,26 @@ public class ClinicManagementSystem {
             choice = systemUI.getMedicalTreatmentReportMenuChoice();
             switch(choice){
                 case 0 -> {}
-                case 1 -> patientDiagnosisReport();
+                case 1 -> diagnosisTypeReport();
                 case 2 -> medicalHistoryReport();
                 default -> Helper.displayInvalidChoiceMessage();
             }
         } while (choice != 0);
     }
      
-    public void patientDiagnosisReport(){
-        systemUI.displayPatientDiagnosisReport(getPatientDiagnosisReport());
+    public void allPatientDiagnosis(){
+        systemUI.displayAllPatientDiagnosis(getAllPatientDiagnosis());
     }
     
     public void medicalHistoryReport(){
          systemUI.displayMedicalHistoryReport(getMedicalHistoryReport());
     }
     
-    public String getPatientDiagnosisReport(){
+    public void diagnosisTypeReport(){
+         systemUI.displayDiagnosisTypeReport(getDiagnosisTypeReport());
+    }
+    
+    public String getAllPatientDiagnosis(){
         String outputString = "";
         
         if (diagnosisStack.isEmpty()) {
@@ -804,13 +810,14 @@ public class ClinicManagementSystem {
         PatientDiagnosis[] diagnosis = diagnosisStack.toArray(new PatientDiagnosis[diagnosisStack.getSize()]);
         
         sb.append(String.format("%-20s: %d%n%n", "Total Diagnosis Records", diagnosis.length));
-        sb.append(String.format("%-4s %-15s %-20s %-15s %-20s%n", "No.", "Diagnosis ID", "Patient Name", "Diagnosis Type", "Diagnosis Date"));
+        sb.append(String.format("%-4s %-15s %-20s %-15s %-20s %-15s %-15s %-20s%n", "No.", "Diagnosis ID", "Patient Name", "Diagnosis Type", "Diagnosis Date", "Blood Pressure", "Allergies", "Medication"));
         
         for (int i = 0; i < diagnosis.length; i++) {
             PatientDiagnosis pd = diagnosis[i];
-            sb.append(String.format("%-4s %-15s %-20s %-15s %-20s%n", 
+            sb.append(String.format("%-4s %-15s %-20s %-15s %-20s %-15s %-15s %-20s%n", 
                 (i + 1) + ".", pd.getDiagnosisID(), pd.getAppointment().getPatient().getName(), 
-                pd.getType(), pd.getAppointment().getAppointmentDate()));
+                pd.getType(), pd.getAppointment().getAppointmentDate(), pd.getBloodPressure(),
+                pd.getAllergies(), pd.getMedications()));
         }
         
         outputString = sb.toString();
@@ -884,6 +891,47 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
+    public String getDiagnosisTypeReport(){
+        String outputString = "";
+        
+        if (diagnosisStack.isEmpty()) {
+            outputString = "No diagnosis records found.";
+            return outputString;
+        }
+        
+        PatientDiagnosis[] diagnoses = diagnosisStack.toArray(new PatientDiagnosis[diagnosisStack.getSize()]);
+        
+        // Count diagnosis types
+        int infectiousCount = 0;
+        int chronicCount = 0;
+        int skinConditionCount = 0;
+        int mentalHealthCount = 0;
+        
+        for (PatientDiagnosis pd : diagnoses) {
+            switch (pd.getType()) {
+                case INFECTIOUS -> infectiousCount++;
+                case CHRONIC -> chronicCount++;
+                case SKINCONDITION -> skinConditionCount++;
+                case MENTALHEALTH -> mentalHealthCount++;
+            }
+        }
+        
+        int totalDiagnoses = diagnoses.length;
+        double infectiousPct = convertToPercent(infectiousCount, totalDiagnoses);
+        double chronicPct = convertToPercent(chronicCount, totalDiagnoses);
+        double skinConditionPct = convertToPercent(skinConditionCount, totalDiagnoses);
+        double mentalHealthPct = convertToPercent(mentalHealthCount, totalDiagnoses);
+        
+        sb.append(String.format("%-20s: %d%n%n", "Total Diagnosis Records", totalDiagnoses));
+        sb.append(String.format("%-20s: %d(%.2f%%)%n", "Infectious Diseases", infectiousCount, infectiousPct));
+        sb.append(String.format("%-20s: %d(%.2f%%)%n", "Chronic Conditions", chronicCount, chronicPct));
+        sb.append(String.format("%-20s: %d(%.2f%%)%n", "Skin Conditions", skinConditionCount, skinConditionPct));
+        sb.append(String.format("%-20s: %d(%.2f%%)%n", "Mental Health", mentalHealthCount, mentalHealthPct));
+        
+        outputString = sb.toString();
+        sb.setLength(0);
+        return outputString;
+    }
     
     // Medical Treatment Module - End
     
