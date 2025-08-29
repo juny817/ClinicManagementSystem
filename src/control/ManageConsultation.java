@@ -5,6 +5,7 @@ package control;
  * @author lim yong zhe
  */
 
+import adt.ListInterface;
 import adt.SortedArrayInterface;
 import adt.SortedArrayList;
 import adt.QueueInterface;
@@ -28,19 +29,30 @@ public class ManageConsultation {
     
     private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
     
-    
     public SortedListInterface<Doctor> getAllDoctors() {
         return doctorList;
     }
 
-    public ManageConsultation(QueueInterface<Appointment> consultationAppointmentQueue) { 
-        this.consultationAppointmentQueue = consultationAppointmentQueue;
+    public ManageConsultation(QueueInterface<Appointment> consultationAppointmentQueue, SortedListInterface<Doctor> doctorList) { 
         this.consultations = new SortedArrayList<>();
         
         SortedListInterface<Doctor> initializedDoctors = Initializer.initializeDoctor();
         for (int i = 0; i < initializedDoctors.getNumberOfEntries(); i++) {
             doctorList.add(initializedDoctors.getData(i));
         }
+      
+        Consultation c1 = new Consultation("C1", consultationAppointmentQueue.dequeue(), doctorList.getData(0), "Depression");
+        Consultation c2 = new Consultation("C2", consultationAppointmentQueue.dequeue(), doctorList.getData(1), "Anxiety Disorders");
+        Consultation c3 = new Consultation("C3", consultationAppointmentQueue.dequeue(), doctorList.getData(2), "Bipolar Disorder");
+        Consultation c4 = new Consultation("C4", consultationAppointmentQueue.dequeue(), doctorList.getData(3), "chizophrenia and other Psychotic Disorders");
+        Consultation c5 = new Consultation("C5", consultationAppointmentQueue.dequeue(), doctorList.getData(4), "Obsessive-Compulsive Disorder");
+        
+        consultations.add(c1);
+        consultations.add(c2);
+        consultations.add(c3);
+        consultations.add(c4);
+        consultations.add(c5);
+        this.consultationAppointmentQueue = consultationAppointmentQueue;
     }
 
     
