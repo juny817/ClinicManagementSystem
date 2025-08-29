@@ -8,20 +8,39 @@ package control;
 import adt.SortedArrayInterface;
 import adt.SortedArrayList;
 import adt.QueueInterface;
+import adt.SortedLinkedList;
+import adt.SortedListInterface;
+import dao.Initializer;
 import entity.Consultation;
 import entity.Patient;
 import entity.Doctor;
 import entity.Appointment;
 import java.time.LocalDate;
 
+
+
+
 public class ManageConsultation {
 
     private SortedArrayInterface<Consultation> consultations;
+    
     private QueueInterface<Appointment> consultationAppointmentQueue;
     
+    private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
+    
+    
+    public SortedListInterface<Doctor> getAllDoctors() {
+        return doctorList;
+    }
+
     public ManageConsultation(QueueInterface<Appointment> consultationAppointmentQueue) { 
         this.consultationAppointmentQueue = consultationAppointmentQueue;
         this.consultations = new SortedArrayList<>();
+        
+        SortedListInterface<Doctor> initializedDoctors = Initializer.initializeDoctor();
+        for (int i = 0; i < initializedDoctors.getNumberOfEntries(); i++) {
+            doctorList.add(initializedDoctors.getData(i));
+        }
     }
 
     
@@ -30,14 +49,7 @@ public class ManageConsultation {
         return consultations.add(consultation);
     }
     
-    /* outdated code
-    public Consultation addConsultation(Appointment appointment, Doctor doctor, String notes) {
-        String consultationId = "C" + (consultations.getNumberOfEntries() + 1);
-        Consultation consultation = new Consultation(consultationId, appointment, doctor, notes);
-        consultations.add(consultation);
-        return consultation;
-    }
-    */
+    
     
     public int printConsultationQueueNumbered() {
         if (consultationAppointmentQueue == null || consultationAppointmentQueue.isEmpty()) {
@@ -45,6 +57,12 @@ public class ManageConsultation {
             return 0;
         }
 
+        int size = consultationAppointmentQueue.getSize();
+        if (size == 0) {
+            System.out.println("No appointments available.");
+            return 0;
+        }
+    
         Appointment[] arr = consultationAppointmentQueue.toArray(new Appointment[consultationAppointmentQueue.getSize()]);
         for (int i = 0; i < arr.length; i++) {
             System.out.println((i + 1) + ". " + arr[i]);
@@ -65,6 +83,41 @@ public class ManageConsultation {
         return consultationAppointmentQueue.dequeue();
     }
      
+    // list doctor names
+    public String[] listDoctorNames() {
+        if (doctorList.isEmpty()) {
+            return new String[0];
+        }
+
+        String[] doctorNames = new String[doctorList.getNumberOfEntries()];
+        int uniqueCount = 0;
+
+        for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
+            Doctor d = doctorList.getData(i);
+            if (d == null) continue;
+
+            String name = d.getName();
+
+            boolean exists = false;
+            for (int j = 0; j < uniqueCount; j++) {
+                if (doctorNames[j].equalsIgnoreCase(name)) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists) {
+                doctorNames[uniqueCount] = name;
+                uniqueCount++;
+            }
+        }
+
+        // trim to size
+        String[] result = new String[uniqueCount];
+        System.arraycopy(doctorNames, 0, result, 0, uniqueCount);
+        return result;
+    }
+
      
     // view all consultations
     public void viewConsultations() {
@@ -190,27 +243,80 @@ public class ManageConsultation {
         return false;
     }
     
+    // list patient names added to consultations
+    public String[] listPatientsWithConsultations() {
+        if (consultations.isEmpty()) {
+            return new String[0];
+        }
 
-    // patient consultation history report by patient name
-    public void generatePatientHistoryReport(String patientName) {
-        boolean found = false;
-        System.out.println("\n=== Consultation History for " + patientName + " ===");
+        String[] patientNames = new String[consultations.getNumberOfEntries()];
+        int uniqueCount = 0;
 
         for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
             Consultation c = consultations.getEntry(i);
-            Patient p = c.getAppointment().getPatient();
+            if (c == null) continue;
 
-            if (p.getName().equalsIgnoreCase(patientName)) {
-                System.out.println(c);
-                System.out.println("------------------------");
-                found = true;
+            String name = c.getAppointment().getPatient().getName();
+
+            boolean exists = false;
+            for (int j = 0; j < uniqueCount; j++) {
+                if (patientNames[j].equalsIgnoreCase(name)) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists) {
+                patientNames[uniqueCount] = name;
+                uniqueCount++;
             }
         }
 
-        if (!found) {
+        // trim to size
+        String[] result = new String[uniqueCount];
+        System.arraycopy(patientNames, 0, result, 0, uniqueCount);
+        return result;
+    }
+
+    // patient consultation history report
+    public void generatePatientHistoryReport(String patientName) {
+        boolean found = false;
+        int count = 0;
+
+        System.out.printf("\n=== Consultation History for %s ===\n", patientName);
+        System.out.printf("%-6s %-14s %-12s %-12s %-6s %-14s %-30s %-20s\n",
+                "ID", "AppointmentID", "Patient", "Date", "Time", "Doctor", "Purpose", "Notes");
+        System.out.println("---------------------------------------------------------------------------------------------------------------");
+
+        for (int i = 0; i < consultations.getNumberOfEntries(); i++) {
+            Consultation c = consultations.getEntry(i);
+            if (c == null) continue;
+
+            Appointment a = c.getAppointment();
+            Patient p = a.getPatient();
+
+            if (p.getName().equalsIgnoreCase(patientName)) {
+                System.out.printf("%-6s %-14s %-12s %-12s %-6s %-14s %-30s %-20s\n",
+                        c.getConsultationId(),
+                        a.getAppointmentId(),
+                        p.getName(),
+                        a.getAppointmentDate(),
+                        a.getAppointmentTime(),
+                        c.getDoctor().getName(),
+                        a.getPurpose(),
+                        c.getNotes());
+                found = true;
+                count++;
+            }
+        }
+
+        if (found) {
+            System.out.println("\n" + patientName + " has a total of " + count + " consultations done.");
+        } else {
             System.out.println("No consultations found for " + patientName);
         }
-}
+    }
+
 
     // common health concerns report
     public void generateConsultationsByPurposeReport() {
