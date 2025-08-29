@@ -5,17 +5,22 @@
 package dao;
 
 import adt.ArrayList;
+import adt.ArrayStack;
 import adt.CircularLinkedQueue;
 import adt.ListInterface;
 import adt.QueueInterface;
 import adt.SortedLinkedList;
 import adt.SortedListInterface;
+import adt.StackInterface;
 import entity.Appointment;
 import entity.Appointment.AppointmentStatus;
 import entity.Appointment.AppointmentType;
 import entity.Doctor;
 import entity.Patient;
 import entity.Patient.BloodType;
+import entity.MedicalAppointmentAccepted;
+import entity.PatientDiagnosis;
+import entity.PatientDiagnosis.DiagnosisType;
 import entity.User.Gender;
 import entity.User.Role;
 import entity.User.Status;
@@ -48,10 +53,10 @@ public class Initializer {
         appointmentQueue.enqueue(new Appointment("A20250815-0001", patients.getEntry(0), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("09:00"),
                 AppointmentType.MEDICAL, "Fever", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
-
+        
         appointmentQueue.enqueue(new Appointment("A20250815-0002", patients.getEntry(1), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("09:30"),
-                AppointmentType.MEDICAL, "Headache", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING)); 
+                AppointmentType.MEDICAL, "Headache", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING));
 
         appointmentQueue.enqueue(new Appointment("A20250815-0003", patients.getEntry(2), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("10:00"),
@@ -65,25 +70,65 @@ public class Initializer {
                 LocalDate.parse("2025-08-25"), LocalTime.parse("11:00"),
                 AppointmentType.MEDICAL, "Checkup", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING));
 
-        appointmentQueue.enqueue(new Appointment("A20250815-0006", patients.getEntry(5), 
+        appointmentQueue.enqueue(new Appointment("A20250815-0006", patients.getEntry(4), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("11:30"),
-                AppointmentType.MEDICAL,"Flu", LocalDate.parse("2025-08-23"), AppointmentStatus.PENDING));
+                AppointmentType.MEDICAL,"Blood Test", LocalDate.parse("2025-08-23"), AppointmentStatus.PENDING));
 
-        appointmentQueue.enqueue(new Appointment("A20250815-0007", patients.getEntry(6), 
+        appointmentQueue.enqueue(new Appointment("A20250815-0007", patients.getEntry(5), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("12:00"),
-                AppointmentType.MEDICAL, "Diabetes Follow-up", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+                AppointmentType.MEDICAL, "Flu", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
 
-        appointmentQueue.enqueue(new Appointment("A20250815-0008", patients.getEntry(7), 
+        appointmentQueue.enqueue(new Appointment("A20250815-0008", patients.getEntry(6), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("12:30"),
                 AppointmentType.MEDICAL, "Injury", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING));
 
-        appointmentQueue.enqueue(new Appointment("A20250815-0009", patients.getEntry(8), 
+        appointmentQueue.enqueue(new Appointment("A20250815-0009", patients.getEntry(7), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("14:00"),
                 AppointmentType.MEDICAL,  "Allergy", LocalDate.parse("2025-08-23"), AppointmentStatus.PENDING));
 
-        appointmentQueue.enqueue(new Appointment("A20250815-0010", patients.getEntry(9), 
+        appointmentQueue.enqueue(new Appointment("A20250815-0010", patients.getEntry(8), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("14:30"),
-                AppointmentType.MEDICAL, "Blood Test", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+                AppointmentType.MEDICAL, "Diabetes Follow-up", LocalDate.parse("2025-08-26"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250815-0011", patients.getEntry(9), 
+                LocalDate.parse("2025-08-25"), LocalTime.parse("15:00"),
+                AppointmentType.MEDICAL, "Body Check", LocalDate.parse("2025-08-26"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250815-0012", patients.getEntry(9), 
+                LocalDate.parse("2025-08-25"), LocalTime.parse("15:30"),
+                AppointmentType.MEDICAL, "X-ray Scan", LocalDate.parse("2025-08-27"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0001", patients.getEntry(0), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("09:00"),
+                AppointmentType.MEDICAL, "Flu", LocalDate.parse("2025-08-28"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0002", patients.getEntry(1), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("09:30"),
+                AppointmentType.MEDICAL, "Stomach Pain", LocalDate.parse("2025-08-29"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0003", patients.getEntry(2), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("10:00"),
+                AppointmentType.MEDICAL, "Muscle Strain Follow-up", LocalDate.parse("2025-08-29"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0004", patients.getEntry(3), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("10:30"),
+                AppointmentType.MEDICAL, "Skin Red Stain", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0005", patients.getEntry(4), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("11:00"),
+                AppointmentType.MEDICAL, "Checkup result", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0006", patients.getEntry(5), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("11:30"),
+                AppointmentType.MEDICAL, "Nouse Pain", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0007", patients.getEntry(6), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("12:00"),
+                AppointmentType.MEDICAL, "Hand injuried", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
+
+        appointmentQueue.enqueue(new Appointment("A20250816-0007", patients.getEntry(7), 
+                LocalDate.parse("2025-08-26"), LocalTime.parse("12:30"),
+                AppointmentType.MEDICAL, "Leg Injury", LocalDate.parse("2025-08-25"), AppointmentStatus.PENDING));
 
         return appointmentQueue;
     }
@@ -160,4 +205,39 @@ public class Initializer {
         return doctorList;
     }
     
+    public static ListInterface<MedicalAppointmentAccepted> initiallizeAcceptedMedicalAppointment(SortedListInterface<Doctor> doctor, QueueInterface<Appointment> medicalAppointmentQueue){
+        ListInterface<MedicalAppointmentAccepted> medicalAppointmentAcceptedList = new ArrayList<>();
+        
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(0), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(1), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(2), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(3), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(4), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(4), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(5), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(6), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(7), medicalAppointmentQueue.dequeue()));
+        medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(doctor.getData(8), medicalAppointmentQueue.dequeue()));
+        
+        return medicalAppointmentAcceptedList;
+    }
+    
+    public static StackInterface<PatientDiagnosis> initializeDiagnosis(ListInterface<MedicalAppointmentAccepted> medicalAppointmentAcceptedList){
+        StackInterface<PatientDiagnosis> diagnosisStack = new ArrayStack<>();
+        
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0001",medicalAppointmentAcceptedList.getEntry(0),"Fever, Flu, Cough", "Normal", "None", "Influeza", DiagnosisType.INFECTIOUS, "Fever medicine, Cough medicine, Flu medicine, Antibiotic"));
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0002",medicalAppointmentAcceptedList.getEntry(1),"Headache, Red Stain", "Normal", "Eggs", "Eczema", DiagnosisType.SKINCONDITION, "Antibiotic, Moisturizers"));
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(2),"Persistent Back Pain", "Normal", "None", "Muscle Strain", DiagnosisType.CHRONIC, "Muscle relaxants, Painkiller"));
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(3),"Cough, Sore Throat", "Normal", "None", "Laryngeal", DiagnosisType.INFECTIOUS, "Antibiotic, Painkiller"));
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(4),"Abnormal Blood Pressure", "High", "None", "High Cholesterol", DiagnosisType.CHRONIC, "Lipid-lowering Drugs (Statins)"));
+        diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(5),"Abnormal Blood Sugar Level", "Normal", "None", "Diabetes", DiagnosisType.CHRONIC, "Antidiabetic Drug (Metforim)"));
+        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(0);
+        return diagnosisStack;
+    }
+            
 }
