@@ -53,7 +53,7 @@ public class ClinicManagementSystem {
         doctorList = Initializer.initializeDoctor();
         medicalAppointmentAcceptedList = Initializer.initiallizeAcceptedMedicalAppointment(doctorList, medicalAppointmentQueue);
         diagnosisStack = Initializer.initializeDiagnosis(medicalAppointmentAcceptedList);
-        manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+        manageConsultation = new ManageConsultation(consultationAppointmentQueue, doctorList);
       //  Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
 
 
@@ -941,7 +941,7 @@ public class ClinicManagementSystem {
     ================================================================
     */
 
-    private ManageConsultation manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+    private ManageConsultation manageConsultation;
 
     private void runConsultationModule() {  
         ManageConsultationUI consultationUI = new ManageConsultationUI(manageConsultation);
