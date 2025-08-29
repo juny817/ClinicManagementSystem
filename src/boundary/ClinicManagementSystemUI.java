@@ -827,8 +827,9 @@ public class ClinicManagementSystemUI {
         System.out.println("2. Doctor Record Maintenance");
         System.out.println("3. Duty Schedules ");
         System.out.println("4. Track Availability ");
-        System.out.println("5. Report");
-        System.out.println("6. Accept Appointment");
+        System.out.println("5. Accept Appointment");
+        System.out.println("6. Duty Frequency Report");
+        System.out.println("7. Doctor Duty Summary Statistics");
         System.out.println("Enter Choice:");
         try {
             choice = scanner.nextInt();
@@ -1043,4 +1044,12 @@ public class ClinicManagementSystemUI {
 
         return doctorName;
     }
+    
+    public void displayDoctorReport(String reportOutput) {
+        System.out.println(reportOutput);
+    }
+    
+      
+
+
 }

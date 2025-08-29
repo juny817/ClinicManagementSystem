@@ -914,7 +914,11 @@ public class ClinicManagementSystem {
         ClinicManagementSystem system = new ClinicManagementSystem();
         system.runSystem();
     }
-
+    
+    public Appointment getMedicalAppointmentFront(){
+        Appointment a = medicalAppointmentQueue.getFront();
+        return a;
+    }
      public void acceptAppointment() {//CTRL
         Doctor d = selectDoctor(getDoctorOutputString());
         systemUI.displayAcceptAppointment();
@@ -926,6 +930,7 @@ public class ClinicManagementSystem {
         switch (choice) {
             case 1 -> {
                 Appointment ma = medicalAppointmentQueue.dequeue();
+                ma.setStatus(Appointment.AppointmentStatus.COMPLETED);
                 medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(d, ma));
             }
 
@@ -1019,10 +1024,12 @@ public class ClinicManagementSystem {
                     addDutySchedule();
                 case 4 ->
                     checkDoctorAvailable();
-                case 5 ->
-                    reportDoctor();
+                case 5 ->acceptAppointment();
+                    
                 case 6 ->
-                    acceptAppointment();
+                    reportDutyDoctor();
+                case 7->
+                    doctorSummaryReport();
                 default ->
                     Helper.displayInvalidChoiceMessage();
 
@@ -1132,7 +1139,54 @@ public class ClinicManagementSystem {
         }
     }
     
-    private void reportDoctor() { //Control
+    private String reportDoctor() {
+    int[] freq = new int[doctorList.getNumberOfEntries()];
 
+    // Count how many times each doctor appears in schedules
+    for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
+        DutySchedule s = schedules.getEntry(i);
+        for (int j = 0; j < doctorList.getNumberOfEntries(); j++) {
+            Doctor d = doctorList.getData(j);
+            if (d.getName().equals(s.getDoctor().getName())) {
+                freq[j]++;
+            }
+        }
+    }
+
+    sb.setLength(0); 
+    sb.append("Doctor Duty Frequency Report\n");
+    sb.append("=====================================\n");
+
+    for (int j = 0; j < doctorList.getNumberOfEntries(); j++) {
+        Doctor d = doctorList.getData(j);
+        sb.append(String.format("%-20s : %d duties%n", d.getName(), freq[j]));
+    }
+    
+    String output = sb.toString();
+    sb.setLength(0);
+    return output;
+}
+
+    public void reportDutyDoctor(){
+        String reportString = reportDoctor();
+        systemUI.displayDoctorReport(reportString);
+    }
+    
+    private String reportDoctorSummary() {
+        int totalDoctors = doctorList.getNumberOfEntries();
+        int totalDuties = schedules.getNumberOfEntries();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Duty Summary Statistics\n");
+        sb.append("=====================================\n");
+        sb.append("Total Doctors         : ").append(totalDoctors).append("\n");
+        sb.append("Total Duties Assigned : ").append(totalDuties).append("\n");
+
+        return sb.toString();
+    }
+
+    public void doctorSummaryReport() {
+        String reportOutput = reportDoctorSummary();
+        System.out.println(reportOutput);
     }
 }

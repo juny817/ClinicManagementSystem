@@ -400,6 +400,7 @@ public class DoctorPrePutInClass {
     }
 
     private void reportDoctor() { //Control
+        
         for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
              schedules.getEntry(i);
         }
