@@ -18,12 +18,15 @@ import dao.Initializer;
 import entity.Appointment;
 import entity.Appointment.AppointmentType;
 import entity.Doctor;
+import boundary.ManageConsultationUI;
 import entity.DutySchedule;
 import entity.Patient.BloodType;
 import entity.PatientDiagnosis;
 import entity.User.Gender;
 import java.time.LocalDate;
 import java.time.Period;
+
+
 /**
  *
  * @author ng jun yong
@@ -45,6 +48,12 @@ public class ClinicManagementSystem {
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
         //Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+
+        
+        manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+
+      //  Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+
     }
     
     // System Start
@@ -56,6 +65,7 @@ public class ClinicManagementSystem {
                 case 0 -> Helper.displayExitMessage(); // exit program
                 case 1 -> runPatientModule(); // patient module
                 case 2-> runDoctorModule();
+                case 3 -> runConsultationModule();
                 case 4 -> runMedicalTreatmentModule();
                 default -> Helper.displayInvalidChoiceMessage();
             }
@@ -1060,6 +1070,16 @@ public class ClinicManagementSystem {
                 
             }
         }
+    }
+     
+     
+   
+    
+    private ManageConsultation manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+
+    private void runConsultationModule() {  
+        ManageConsultationUI consultationUI = new ManageConsultationUI(manageConsultation);
+        consultationUI.start();
     }
     
     public static void main(String[] args){
