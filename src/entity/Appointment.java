@@ -11,7 +11,12 @@ import java.time.LocalTime;
  *
  * @author ng jun yong
  */
-public class Appointment {
+public class Appointment implements Comparable<Appointment>{
+
+    @Override
+    public int compareTo(Appointment o) {
+        return this.appointmentId.compareTo(o.appointmentId);
+    }
     
     public enum AppointmentType{
         MEDICAL,
