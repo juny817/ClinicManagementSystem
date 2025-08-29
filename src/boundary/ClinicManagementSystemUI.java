@@ -529,7 +529,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
 
-    //Medical Treatment Module
+   //Medical Treatment Module
     public int getMedicalTreatmentMenuChoice(){
         int choice;
         
@@ -538,7 +538,8 @@ public class ClinicManagementSystemUI {
         System.out.println("0. Main Menu");
         System.out.println("1. Create Patient Diagnosis");
         System.out.println("2. Delete Latest Patient Diagnosis");
-        System.out.println("3. Medical Treatment Report");
+        System.out.println("3. Show All Patient Diagnosis");
+        System.out.println("4. Medical Treatment Report");
         System.out.println("Enter choice: ");
         
         try{
@@ -691,7 +692,7 @@ public class ClinicManagementSystemUI {
         Helper.displayTitle();
         System.out.println("       Medical Treatment Report");
         System.out.println("0. Patient Management Menu");
-        System.out.println("1. Patient Diagnosis Report");
+        System.out.println("1. Diagnosis Type Report");
         System.out.println("2. Medical History Report");
         System.out.print("Enter choice: ");
         try{
@@ -700,20 +701,27 @@ public class ClinicManagementSystemUI {
             choice = -1;
         }
         scanner.nextLine();
+        
         return choice;
     }
      
-     // Patient Module - Report - Patient Registration Report
-    public void displayPatientDiagnosisReport(String outputString){
+    
+    public void displayAllPatientDiagnosis(String outputString){
         Helper.displayTitle();
-        System.out.println("  Patient Diagnosis Report");
+        System.out.println("  Patient Diagnosis");
         System.out.print(outputString);
     }
     
-    // Patient Module - Report - Patient Appointment Report
+    
     public void displayMedicalHistoryReport(String outputString){
         Helper.displayTitle();
         System.out.println("  Medical History Report");
+        System.out.print(outputString);
+    }
+
+    public void displayDiagnosisTypeReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Diagnosis Type Report");
         System.out.print(outputString);
     }
 
