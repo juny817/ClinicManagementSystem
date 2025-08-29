@@ -138,8 +138,8 @@ public class DoctorPrePutInClass {
    public void doctorRecordMaintenance() { //control
        int choice;
         while(true){
-            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
-            choice = systemUI.getDoctorRecordMaintenanceListChoice();
+            displayDoctorRecordMaintenanceList(getDoctorOutputString());
+            choice = getDoctorRecordMaintenanceListChoice();
             if(choice == 0){
                 runDoctorModule();
                 scanner.nextLine();
@@ -156,6 +156,7 @@ public class DoctorPrePutInClass {
             }
         }
     }
+   
     public int displayDoctorRecordMaintenanceMenu(Doctor d) { //UI
         Helper.displayTitle();
         System.out.println("    Doctor Record Maintenance");
@@ -339,7 +340,6 @@ public class DoctorPrePutInClass {
 
     public String getDoctorOutputString() { //Control
         Doctor d;
-        System.out.println(doctorList.getNumberOfEntries());
         for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
             d = doctorList.getData(i);
             sb.append(String.format("%-4s %-20s %-20s %-10s %-15s %-15s %-25s %-30s %-20s %-20s%n",
@@ -353,7 +353,7 @@ public class DoctorPrePutInClass {
     private void deleteDoctorRecord(int i) { //Control
               int choice;
         do{
-            choice = systemUI.getDeleteDoctorRecordChoice();
+            choice = getDeleteDoctorRecordChoice();
             switch(choice){
                 case 1 -> {
                     doctorList.remove(i);

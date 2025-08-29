@@ -18,14 +18,16 @@ import dao.Initializer;
 import entity.Appointment;
 import entity.Appointment.AppointmentType;
 import entity.Doctor;
+import boundary.ManageConsultationUI;
 import entity.DutySchedule;
+import entity.MedicalAppointmentAccepted;
 import entity.Patient.BloodType;
 import entity.PatientDiagnosis;
 import entity.User.Gender;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.Period;
-import java.util.Scanner;
+
 /**
  *
  * @author ng jun yong
@@ -48,7 +50,16 @@ public class ClinicManagementSystem {
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
+
         
+
+
+        
+        manageConsultation = new ManageConsultation(consultationAppointmentQueue);
+
+      //  Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+
+
     }
     
     // System Start
@@ -60,6 +71,7 @@ public class ClinicManagementSystem {
                 case 0 -> Helper.displayExitMessage(); // exit program
                 case 1 -> runPatientModule(); // patient module
                 case 2-> runDoctorModule();
+                case 3 -> runConsultationModule();
                 case 4 -> runMedicalTreatmentModule();
                 default -> Helper.displayInvalidChoiceMessage();
             }
@@ -895,76 +907,20 @@ public class ClinicManagementSystem {
     ================================================================
     */
 
-    private void deleteDoctorRecord(int i) { //Control
-              int choice;
-        do{
-            choice = systemUI.getDeleteDoctorRecordChoice();
-            switch(choice){
-                case 1 -> {
-                    doctorList.remove(i);
-                    Helper.displaySuccessfulMessage();
-                }
-                case 2 -> {
-                    Helper.displayCancelledMessage();
-                }
-                default -> Helper.displayInvalidChoiceMessage();
-            }
-        }while(choice != 1 && choice != 2);
-    }
+    private ManageConsultation manageConsultation = new ManageConsultation(consultationAppointmentQueue);
 
-     private void updateDoctorRecord(int i) { //Control
-        Doctor d = systemUI.inputUpdateDoctorRecord(doctorList.getData(i));
-        systemUI.previewUpdateDoctorRecord(d);
-        int choice;
-        while (true) {
-            choice = systemUI.getConfirmationChoice();
-            switch (choice) {
-                case 1 -> {
-                    doctorList.replace(i, d);
-                    Helper.displaySuccessfulMessage();
-                    return;
-                }
-                case 2 -> {
-                    Helper.displayCancelledMessage();
-                    return;
-                }
-
-                default ->
-                    Helper.displayInvalidChoiceMessage();
-            }
-        }
-        
+    private void runConsultationModule() {  
+        ManageConsultationUI consultationUI = new ManageConsultationUI(manageConsultation);
+        consultationUI.start();
     }
-     
-      public void runDoctorModule() { //Control
-        int choice;
-//        do {
-//            choice = systemUI.getDoctorMenuChoice();
-//
-//            switch (choice) {
-//                case 0 -> {
-//                }
-//                case 1 ->
-//                    doctorRegistration();
-//                case 2 ->
-//                    doctorRecordMaintenance();
-//                case 3 ->
-//                    addDutySchedule();
-//                case 4 ->
-//                    checkDoctorAvailable();
-//                case 5->
-//                    reportDoctor();
-//                default ->
-//                    Helper.displayInvalidChoiceMessage();
-//
-//            }
-//        } while (choice != 0);
-    }
-
+    
     public static void main(String[] args){
         ClinicManagementSystem system = new ClinicManagementSystem();
         system.runSystem();
     }
-    
-    
+
+    private void runDoctorModule() {
+        
+    }
+
 }
