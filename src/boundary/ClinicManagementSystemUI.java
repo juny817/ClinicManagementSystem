@@ -6,6 +6,7 @@ package boundary;
 
 import entity.Appointment;
 import entity.Appointment.AppointmentType;
+import entity.MedicalAppointmentAccepted;
 import entity.Patient;
 import entity.PatientDiagnosis;
 import entity.PatientDiagnosis.DiagnosisType;
@@ -553,7 +554,12 @@ public class ClinicManagementSystemUI {
     public void diagosisRecord(String outputStr){
         Helper.displayTitle();
         System.out.println("       Create Patient Diagosis");
-        listAppointmentQueue(outputStr);
+        listAcceptedAppointment(outputStr);
+    }
+    
+    public void listAcceptedAppointment(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Doctor Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
+        System.out.print(outputStr);
     }
     
     public int getAppoinmentListChoice(){
@@ -568,7 +574,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
-    public PatientDiagnosis inputDiagnosisRecord(Appointment a){
+    public PatientDiagnosis inputDiagnosisRecord(MedicalAppointmentAccepted a){
         
         System.out.println("Fill up the patient diagnosis details");
         String illness = inputIllness();
@@ -584,7 +590,7 @@ public class ClinicManagementSystemUI {
     
     public String generateDiagnosisID(){
         diagnosisCounter++;
-        String diagnosisId = String.format("D%s-%04d", CURRENTDAY, diagnosisCounter);
+        String diagnosisId = String.format("PD%s-%04d", CURRENTDAY, diagnosisCounter);
         return diagnosisId;
     }
     
@@ -623,11 +629,10 @@ public class ClinicManagementSystemUI {
         System.out.println("1. Infectious Diseases");
         System.out.println("2. Chronic Diseases");
         System.out.println("3. Skin Condition");
-        System.out.println("4. Mental Health");
         System.out.print("Select diagnosis type: ");
         int diagnosisType = scanner.nextInt();
-        if (diagnosisType <= 0 || diagnosisType > 4) {
-            diagnosisType = 4;
+        if (diagnosisType <= 0 || diagnosisType > 3) {
+            diagnosisType = 3;
         }
         scanner.nextLine();
         
@@ -676,7 +681,8 @@ public class ClinicManagementSystemUI {
         if (!pd.getDiagnosisID().isBlank()) {
             System.out.printf("%-20s: %s\n", "Patient ID", pd.getDiagnosisID());   
         }
-        System.out.printf("%-20s: %s\n", "Patient Name", pd.getAppointment().getPatient().getName());
+        System.out.printf("%-20s: %s\n", "Patient Name", pd.getAcceptedAppointment().getAppointment().getPatient().getName());
+        System.out.printf("%-20s: %s\n", "Doctor Name", pd.getAcceptedAppointment().getDoctor().getName());
         System.out.printf("%-20s: %s\n", "Present Illness", pd.getPresentIllness());
         System.out.printf("%-20s: %s\n", "Blood Pressure", pd.getBloodPressure());
         System.out.printf("%-20s: %s\n", "Allergies", pd.getAllergies());
