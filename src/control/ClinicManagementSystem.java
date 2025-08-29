@@ -44,17 +44,13 @@ public class ClinicManagementSystem {
     private StringBuilder sb = new StringBuilder();
     private QueueInterface<Appointment> medicalTreatmentList = new CircularLinkedQueue<>();
     private ListInterface<DutySchedule> schedules = new ArrayList<>();
+    private ListInterface medicalAppointmentAcceptedList = new ArrayList<>();
     
     public ClinicManagementSystem(){
         patientList = Initializer.initializePatients();
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
-
-        
-
-
-        
         manageConsultation = new ManageConsultation(consultationAppointmentQueue);
 
       //  Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
@@ -919,8 +915,224 @@ public class ClinicManagementSystem {
         system.runSystem();
     }
 
-    private void runDoctorModule() {
+     public void acceptAppointment() {//CTRL
+        Doctor d = selectDoctor(getDoctorOutputString());
+        systemUI.displayAcceptAppointment();
+        Appointment a = returnFrontAppointmentQueue();
+        System.out.println(a);
+
+        System.out.println("Do you want to accept this appointment?");
+        int choice = systemUI.getChoice();
+        switch (choice) {
+            case 1 -> {
+                Appointment ma = medicalAppointmentQueue.dequeue();
+                medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(d, ma));
+            }
+
+            case 2 -> {
+                medicalAppointmentQueue.dequeue();
+                System.out.println("Appointment Rejected");
+                return;
+            }
+            default ->
+                Helper.displayInvalidChoiceMessage();
+        }
+
+    }
+     
+    public Appointment returnFrontAppointmentQueue() {//Ctrl
+        return medicalAppointmentQueue.getFront();
+    }
+     
+    public String schedulesTimeOutputString() {
+        sb.setLength(0);
+        sb.append("\nCurrent Duty Schedules:");
+        for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
+            sb.append(String.format("%d. Time: %s\tDoctor: %s%n",
+                    i + 1,
+                    schedules.getEntry(i).getTimeDuty().toString(),
+                    schedules.getEntry(i).getDoctor().getName()));
+        }
+        String outputString = sb.toString();
+        sb.setLength(0);
+        return outputString;
+    }
+    
+     public void addDutySchedule() { //ctrl
+
+        String scheduleOutput = schedulesTimeOutputString();
+        int choice = systemUI.displayTodayDateAndTimeUI(scheduleOutput);
+        switch (choice) {
+            case 1 -> {
+                String outputString = getDoctorOutputString();
+                Doctor doctor = selectDoctor(outputString);
+                LocalTime time = systemUI.selectTime();
+
+                schedules.add(new DutySchedule(time, doctor));
+            }
+            case 0 -> {
+                return;
+            }
+            default ->
+                Helper.displayInvalidChoiceMessage();
+        }
+
+    }
+     
+      public String getDoctorOutputString() { //Control
+        Doctor d;
+        for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
+            d = doctorList.getData(i);
+            sb.append(String.format("%-4s %-20s %-20s %-10s %-15s %-15s %-25s %-30s %-20s %-20s%n",
+                    (i + 1) + ".", d.getName(), d.getIcNo(), d.getGender(), d.getDateOfBirth(), d.getPhoneNo(), d.getEmergencyContact(), d.getEmail(), d.getQualification(), d.getSpecialization()));
+        }
+        String outputStr = sb.toString();
+        sb.setLength(0);
+        return outputStr;
+    }
+      
+      public Doctor selectDoctor(String outputString){
+        int doctorSelect = systemUI.getSelectDoctor(outputString);
+        try {
+            if (doctorSelect > 0 || doctorSelect < doctorList.getNumberOfEntries()) {
+                Doctor doctor = doctorList.getData(doctorSelect);
+                return doctor;
+            }
+        } catch (Exception e) {
+        }
+        return null;
         
     }
+    public void runDoctorModule() { //Control
+        int choice;
+        do {
+            choice = systemUI.getDoctorMenuChoice();
 
+            switch (choice) {
+                case 0 -> {
+                }
+                case 1 ->
+                    doctorRegistration();
+                case 2 ->
+                    doctorRecordMaintenance();
+                case 3 ->
+                    addDutySchedule();
+                case 4 ->
+                    checkDoctorAvailable();
+                case 5 ->
+                    reportDoctor();
+                case 6 ->
+                    acceptAppointment();
+                default ->
+                    Helper.displayInvalidChoiceMessage();
+
+            }
+        } while (choice != 0);
+    }
+    
+    public void doctorRegistration() { //Control
+        Doctor d = systemUI.inputDoctorDetails();
+
+        systemUI.previewDoctorRegistration(d);
+        while (true) {
+            int choice = systemUI.getConfirmationChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.add(d);
+                    Helper.displaySuccessfulMessage();
+                    return;
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                    return;
+                }
+                default ->
+                    Helper.displayCancelledMessage();
+            }
+        }
+    }
+    public void doctorRecordMaintenance() { //control
+        int choice;
+        while (true) {
+            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
+            choice = systemUI.getDoctorRecordMaintenanceListChoice();
+            if (choice == 0) {
+                runDoctorModule();
+            }
+            if (choice > 0 && choice <= doctorList.getNumberOfEntries()) {
+                int selection = systemUI.displayDoctorRecordMaintenanceMenu(doctorList.getData(choice - 1));
+
+                switch (selection) {
+                    case 1 ->
+                        updateDoctorRecord(choice - 1);
+                    case 2 ->
+                        deleteDoctorRecord(choice - 1);
+                    default -> {
+                    }
+                }
+
+            }
+        }
+    }
+    
+    private void deleteDoctorRecord(int i) { //Control
+        int choice;
+        do {
+            choice = systemUI.getDeleteDoctorRecordChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.remove(i);
+                    Helper.displaySuccessfulMessage();
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                }
+                default ->
+                    Helper.displayInvalidChoiceMessage();
+            }
+        } while (choice != 1 && choice != 2);
+    }
+    
+    private void updateDoctorRecord(int i) { //Control
+        Doctor d = systemUI.inputUpdateDoctorRecord(doctorList.getData(i));
+        systemUI.previewUpdateDoctorRecord(d);
+        int choice;
+        while (true) {
+            choice = systemUI.getConfirmationChoice();
+            switch (choice) {
+                case 1 -> {
+                    doctorList.replace(i, d);
+                    Helper.displaySuccessfulMessage();
+                    return;
+                }
+                case 2 -> {
+                    Helper.displayCancelledMessage();
+                    return;
+                }
+
+                default ->
+                    Helper.displayInvalidChoiceMessage();
+            }
+        }
+
+    }
+    
+    public void checkDoctorAvailable() { //Ctrl
+        String doctorName = systemUI.displayDoctorAvailable();
+        String doctorListName;
+        for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
+            doctorListName = schedules.getEntry(i).getDoctor().getName();
+            if (doctorListName.equals(doctorName)) {
+                System.out.println("\n" + i + 1 + "." + schedules.getEntry(i).getTimeDuty());
+
+            } else {
+                System.out.println("Duty for the doctor not found.");
+                return;
+            }
+        }
+    }
+    
+    private void reportDoctor() { //Control
+
+    }
 }
