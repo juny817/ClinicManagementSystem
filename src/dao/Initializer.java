@@ -51,7 +51,7 @@ public class Initializer {
 
         appointmentQueue.enqueue(new Appointment("A20250815-0002", patients.getEntry(1), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("09:30"),
-                AppointmentType.MEDICAL, "Headache", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING));
+                AppointmentType.MEDICAL, "Headache", LocalDate.parse("2025-08-24"), AppointmentStatus.PENDING)); 
 
         appointmentQueue.enqueue(new Appointment("A20250815-0003", patients.getEntry(2), 
                 LocalDate.parse("2025-08-25"), LocalTime.parse("10:00"),
@@ -160,10 +160,4 @@ public class Initializer {
         return doctorList;
     }
     
-    public static void initializeDoctorAppointment(SortedListInterface<Doctor> doctorList,QueueInterface<Appointment> queueList){
-        for(int i= 0; i< 8 ; i++){
-        doctorList.getData(i).addAppointment(queueList.dequeue());
-        }
-        
-    } 
 }

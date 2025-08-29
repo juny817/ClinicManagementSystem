@@ -792,33 +792,9 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
-    
-    
-    
     /*
     ==============================================
     */
-
-    
-    public int getDoctorMenuChoice() { //UI
-        int choice;
-        Helper.displayTitle();
-        System.out.println("    Dcotor Management ");
-        System.out.println("0. Main Menu ");
-        System.out.println("1. Register new doctor ");
-        System.out.println("2. Doctor Record Maintenance");
-        System.out.println("3. Duty Schedules ");
-        System.out.println("4. Track Availability ");
-        System.out.println("5. Report");
-        System.out.println("Enter Choice:");
-        try {
-            choice = scanner.nextInt();
-        } catch (InputMismatchException x) {
-            choice = -1;
-        }
-        scanner.nextLine();
-        return choice;
-    }
     
      public int getSearchingChoice(){
         System.out.println("0. Go Back");
@@ -1030,6 +1006,52 @@ public class ClinicManagementSystemUI {
         return choice;
     }
 
-    
+//     public int displayTodayDateAndTime(){ //UI
+//        LocalDate today = LocalDate.now();
+//
+//        System.out.println("    Schedule for "+today);
+//        System.out.println("=====================================");
+//        displaySchedulesTime();
+//        System.out.println("Do you want to add duty?");
+//        int choice = getChoice();
+//        return choice;
+//    }
 
+//    public String displaySchedulesTime(){ //UI
+//        for(int i = 0; i< schedules.getNumberOfEntries() ;i++){
+//        System.out.println(i+1+"."+" Time :" +schedules.getEntry(i).getTimeDuty().toString()+"\tDoctor in charge:" +schedules.getEntry(i).getDoctor().getName());
+//        }
+//    }
+
+    public LocalTime selectTime(){ //UI
+        System.out.println("Select Time (hour)");
+        int timeHour = scanner.nextInt();
+        System.out.println("Select Time (minute)");
+        int timeMinute = scanner.nextInt();
+        scanner.nextLine();
+        return LocalTime.of(timeHour, timeMinute);
+    }
+
+//    public Doctor selectDoctor(String outputString) { //UI
+//        listAllDoctor(outputString);
+//        System.out.println("Select Doctor :");
+//        int doctorSelect;
+//
+//        doctorSelect = scanner.nextInt() - 1;
+//
+//        try {
+//            if (doctorSelect > 0 || doctorSelect < doctorList.getNumberOfEntries()) {
+//                Doctor doctor = doctorList.getData(doctorSelect);
+//                return doctor;
+//            }
+//        } catch (Exception e) {
+//        }
+//        return null;
+//
+//    }
+    public String getDoctorName(){
+        System.out.println("Enter doctor's name to get all of the doctor busy time: ");
+        String doctorName = scanner.nextLine();
+        return doctorName;
+    }
 }

@@ -34,16 +34,11 @@ public class Doctor extends User implements Comparable<Doctor>{
     
     private Qualification qualification;
     private Specialization specialization;
-    public ListInterface appointmentList=new ArrayList<>();
 
     public Doctor(String name, String icNo, User.Gender gender, String phoneNo, String email, String dateOfBirth, String emergencyContact, User.Role role, User.Status status, Qualification qualification,Specialization specialization) {
         super(name, icNo, gender, phoneNo, email, dateOfBirth, emergencyContact, role, status);
         this.qualification = qualification;
         this.specialization = specialization;
-    }
-
-     public void addAppointment(Appointment a){
-        appointmentList.add((Comparable) a);
     }
      
      public Qualification getQualification() {
@@ -62,8 +57,8 @@ public class Doctor extends User implements Comparable<Doctor>{
         this.specialization = specialization;
     }
     
-     public void changeStatus(SortedListInterface<Doctor> doctorList,int i, Appointment.AppointmentStatus s){
-        Appointment a = (Appointment) doctorList.getData(i).appointmentList.getEntry(i);
+     public void changeStatus(SortedListInterface<Doctor> doctorList,int i, Appointment.AppointmentStatus s, ListInterface<Appointment> appointmentList){
+        Appointment a = appointmentList.getEntry(i);
         a.setStatus(s);
     }
     

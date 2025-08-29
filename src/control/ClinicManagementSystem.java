@@ -23,7 +23,9 @@ import entity.Patient.BloodType;
 import entity.PatientDiagnosis;
 import entity.User.Gender;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.Period;
+import java.util.Scanner;
 /**
  *
  * @author ng jun yong
@@ -38,13 +40,15 @@ public class ClinicManagementSystem {
     private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
     private final LocalDate today = LocalDate.now();
     private StringBuilder sb = new StringBuilder();
+    private QueueInterface<Appointment> medicalTreatmentList = new CircularLinkedQueue<>();
+    private ListInterface<DutySchedule> schedules = new ArrayList<>();
     
     public ClinicManagementSystem(){
         patientList = Initializer.initializePatients();
         medicalAppointmentQueue = Initializer.initializeMedicalAppointments(patientList);
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
-        Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
+        
     }
     
     // System Start
@@ -890,18 +894,6 @@ public class ClinicManagementSystem {
     /*
     ================================================================
     */
-     public String getDoctorOutputString() { //Control
-        Doctor d;
-        System.out.println(doctorList.getNumberOfEntries());
-        for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
-            d = doctorList.getData(i);
-            sb.append(String.format("%-4s %-14s %-20s %-20s %-10s %-10s %-15s %-13s %-20s %-30s%n",
-                    (i + 1) + ".", d.getName(), d.getIcNo(), d.getGender(), d.getDateOfBirth(), d.getPhoneNo(), d.getEmergencyContact(), d.getEmail(), d.getQualification(), d.getSpecialization()));
-        }
-        String outputStr = sb.toString();
-        sb.setLength(0);
-        return outputStr;
-    }
 
     private void deleteDoctorRecord(int i) { //Control
               int choice;
@@ -943,82 +935,36 @@ public class ClinicManagementSystem {
         }
         
     }
-
-    private void reportDoctor() { //Control
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-    
- public void runDoctorModule() { //Control
+     
+      public void runDoctorModule() { //Control
         int choice;
-        do {
-            choice = systemUI.getDoctorMenuChoice();
-            
-            switch (choice) {
-                case 0 -> {
-                }
-                case 1 ->
-                    doctorRegistration();
-                case 2 ->
-                    doctorRecordMaintenance();
+//        do {
+//            choice = systemUI.getDoctorMenuChoice();
+//
+//            switch (choice) {
+//                case 0 -> {
+//                }
+//                case 1 ->
+//                    doctorRegistration();
+//                case 2 ->
+//                    doctorRecordMaintenance();
 //                case 3 ->
-//                    addDuty();
+//                    addDutySchedule();
 //                case 4 ->
 //                    checkDoctorAvailable();
 //                case 5->
 //                    reportDoctor();
-                default ->
-                    Helper.displayInvalidChoiceMessage();
-
-            }
-        } while (choice != 0);
+//                default ->
+//                    Helper.displayInvalidChoiceMessage();
+//
+//            }
+//        } while (choice != 0);
     }
 
-    public void doctorRegistration() { //Control
-        Doctor d = systemUI.inputDoctorDetails();
-        
-        systemUI.previewDoctorRegistration(d);
-        while(true){
-        int choice = systemUI.getConfirmationChoice();
-        switch(choice){
-            case 1->{
-                doctorList.add(d);
-                Helper.displaySuccessfulMessage();
-                return;
-            }
-            case 2-> {
-                Helper.displayCancelledMessage();
-                return;
-            }
-            default -> Helper.displayCancelledMessage();
-        }
-        }
-    }
-     public void doctorRecordMaintenance() { //control
-       int choice;
-        while(true){
-            systemUI.displayDoctorRecordMaintenanceList(getDoctorOutputString());
-            choice = systemUI.getDoctorRecordMaintenanceListChoice();
-            if(choice == 0){
-                runDoctorModule();
-            }
-            if (choice > 0 && choice <= doctorList.getNumberOfEntries()) { 
-                int selection = systemUI.displayDoctorRecordMaintenanceMenu(doctorList.getData(choice - 1));
-                
-                switch(selection){
-                    case 1 -> updateDoctorRecord(choice - 1);
-                    case 2 -> deleteDoctorRecord(choice - 1);
-                    default ->{}
-                }
-                
-            }
-        }
-    }
-    
     public static void main(String[] args){
         ClinicManagementSystem system = new ClinicManagementSystem();
         system.runSystem();
     }
-    
     
     
 }
