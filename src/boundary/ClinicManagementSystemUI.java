@@ -6,6 +6,7 @@ package boundary;
 
 import entity.Appointment;
 import entity.Appointment.AppointmentType;
+import entity.MedicalAppointmentAccepted;
 import entity.Doctor;
 import entity.Patient;
 import entity.PatientDiagnosis;
@@ -529,7 +530,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
 
-    //Medical Treatment Module
+   //Medical Treatment Module
     public int getMedicalTreatmentMenuChoice(){
         int choice;
         
@@ -538,7 +539,8 @@ public class ClinicManagementSystemUI {
         System.out.println("0. Main Menu");
         System.out.println("1. Create Patient Diagnosis");
         System.out.println("2. Delete Latest Patient Diagnosis");
-        System.out.println("3. Medical Treatment Report");
+        System.out.println("3. Show All Patient Diagnosis");
+        System.out.println("4. Medical Treatment Report");
         System.out.println("Enter choice: ");
         
         try{
@@ -554,7 +556,12 @@ public class ClinicManagementSystemUI {
     public void diagosisRecord(String outputStr){
         Helper.displayTitle();
         System.out.println("       Create Patient Diagosis");
-        listAppointmentQueue(outputStr);
+        listAcceptedAppointment(outputStr);
+    }
+    
+    public void listAcceptedAppointment(String outputStr){
+        System.out.printf("%-4s %-14s %-20s %-20s %-20s %-20s %-20s %-30s%n", "No.", "Appointment ID", "Patient Name", "Doctor Name", "Appointment Date", "Appointment Time", "Appointment Type", "Purpose");
+        System.out.print(outputStr);
     }
     
     public int getAppoinmentListChoice(){
@@ -569,7 +576,7 @@ public class ClinicManagementSystemUI {
         return choice;
     }
     
-    public PatientDiagnosis inputDiagnosisRecord(Appointment a){
+    public PatientDiagnosis inputDiagnosisRecord(MedicalAppointmentAccepted a){
         
         System.out.println("Fill up the patient diagnosis details");
         String illness = inputIllness();
@@ -585,7 +592,7 @@ public class ClinicManagementSystemUI {
     
     public String generateDiagnosisID(){
         diagnosisCounter++;
-        String diagnosisId = String.format("D%s-%04d", CURRENTDAY, diagnosisCounter);
+        String diagnosisId = String.format("PD%s-%04d", CURRENTDAY, diagnosisCounter);
         return diagnosisId;
     }
     
@@ -624,11 +631,10 @@ public class ClinicManagementSystemUI {
         System.out.println("1. Infectious Diseases");
         System.out.println("2. Chronic Diseases");
         System.out.println("3. Skin Condition");
-        System.out.println("4. Mental Health");
         System.out.print("Select diagnosis type: ");
         int diagnosisType = scanner.nextInt();
-        if (diagnosisType <= 0 || diagnosisType > 4) {
-            diagnosisType = 4;
+        if (diagnosisType <= 0 || diagnosisType > 3) {
+            diagnosisType = 3;
         }
         scanner.nextLine();
         
@@ -677,7 +683,8 @@ public class ClinicManagementSystemUI {
         if (!pd.getDiagnosisID().isBlank()) {
             System.out.printf("%-20s: %s\n", "Patient ID", pd.getDiagnosisID());   
         }
-        System.out.printf("%-20s: %s\n", "Patient Name", pd.getAppointment().getPatient().getName());
+        System.out.printf("%-20s: %s\n", "Patient Name", pd.getAcceptedAppointment().getAppointment().getPatient().getName());
+        System.out.printf("%-20s: %s\n", "Doctor Name", pd.getAcceptedAppointment().getDoctor().getName());
         System.out.printf("%-20s: %s\n", "Present Illness", pd.getPresentIllness());
         System.out.printf("%-20s: %s\n", "Blood Pressure", pd.getBloodPressure());
         System.out.printf("%-20s: %s\n", "Allergies", pd.getAllergies());
@@ -691,7 +698,7 @@ public class ClinicManagementSystemUI {
         Helper.displayTitle();
         System.out.println("       Medical Treatment Report");
         System.out.println("0. Patient Management Menu");
-        System.out.println("1. Patient Diagnosis Report");
+        System.out.println("1. Diagnosis Type Report");
         System.out.println("2. Medical History Report");
         System.out.print("Enter choice: ");
         try{
@@ -700,22 +707,30 @@ public class ClinicManagementSystemUI {
             choice = -1;
         }
         scanner.nextLine();
+        
         return choice;
     }
      
-     // Patient Module - Report - Patient Registration Report
-    public void displayPatientDiagnosisReport(String outputString){
+    
+    public void displayAllPatientDiagnosis(String outputString){
         Helper.displayTitle();
-        System.out.println("  Patient Diagnosis Report");
+        System.out.println("  Patient Diagnosis");
         System.out.print(outputString);
     }
     
-    // Patient Module - Report - Patient Appointment Report
+    
     public void displayMedicalHistoryReport(String outputString){
         Helper.displayTitle();
         System.out.println("  Medical History Report");
         System.out.print(outputString);
     }
+
+    public void displayDiagnosisTypeReport(String outputString){
+        Helper.displayTitle();
+        System.out.println("  Diagnosis Type Report");
+        System.out.print(outputString);
+    }
+
 
     /*
     ==============================================

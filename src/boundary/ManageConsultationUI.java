@@ -8,6 +8,7 @@ package boundary;
 import entity.Consultation;
 import entity.Doctor;
 import entity.Appointment;
+
 import control.ManageConsultation;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -144,14 +145,67 @@ public class ManageConsultationUI {
         System.out.println("ID: " + appointment.getAppointmentId());
         System.out.println("Patient: " + appointment.getPatient().getName());
         System.out.println("Purpose: " + appointment.getPurpose());
+        
+        /*
+        // choose doctor
+        String[] doctorNames = manageConsultation.listDoctorNames();
+        if (doctorNames.length == 0) {
+            System.out.println("No doctors available.");
+            return;
+        }
 
-        // read doctor and notes
+        System.out.println("\nAvailable Doctors:");
+        for (int i = 0; i < doctorNames.length; i++) {
+            System.out.println((i + 1) + ". " + doctorNames[i]);
+        }
+
+        int choice = -1;
+        while (choice < 1 || choice > doctorNames.length) {
+            System.out.print("Select a doctor by number: ");
+            try {
+                choice = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                choice = -1;
+            }
+        }
+
+        Doctor doctor = doctorList.getData(choice - 1); 
+*/
+        /*
+        // show doctors
+        if (doctorList.isEmpty()) {
+            System.out.println("No doctors available.");
+            return;
+        }
+
+        System.out.println("\nAvailable Doctors:");
+        
+        for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
+            Doctor d = doctorList.getData(i);
+            System.out.println((i + 1) + ". " + d.getName() + " (" + d.getSpecialization() + ")");
+        }
+
+        int choice = -1;
+        while (choice < 1 || choice > doctorList.getNumberOfEntries()) {
+            System.out.print("Select doctor by number: ");
+            try {
+                choice = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+            }
+        }
+
+        Doctor selectedDoctor = doctorList.getData(choice - 1);
+        */
+         // read doctor and notes
         String doctorName = readNonEmptyString("Enter doctor name: ");
+        
         Doctor doctor = new Doctor(doctorName, "", Gender.MALE, "", "", "", "", Role.DOCTOR, Status.ACTIVE, null, null);
-
+         
+        // add consultation notes
         String notes = readNonEmptyString("Enter consultation notes: ");
 
-        // add consultation 
+        // create consultation 
         String consultationId = "C" + (manageConsultation.getNumberOfConsultations() + 1);
         Consultation consultation = new Consultation(consultationId, appointment, doctor, notes);
         manageConsultation.addConsultation(consultation);
@@ -299,11 +353,23 @@ public class ManageConsultationUI {
     }
 
     private void patientConsultationHistoryUI() {
-        System.out.print("Enter patient name to view history: ");
-        String name = sc.nextLine().trim();
+        String[] patients = manageConsultation.listPatientsWithConsultations();
 
-        manageConsultation.generatePatientHistoryReport(name);
+        if (patients.length == 0) {
+            System.out.println("No consultations available.");
+            return;
+        }
+
+        System.out.println("\n=== Patients with Consultation Records ===");
+        for (int i = 0; i < patients.length; i++) {
+            System.out.println((i + 1) + ". " + patients[i]);
+        }
+
+        String patientName = readNonEmptyString("\nEnter patient name: ");
+        manageConsultation.generatePatientHistoryReport(patientName);
     }
+
+
 
     private void commonHealthConcernsUI() {
         manageConsultation.generateConsultationsByPurposeReport();

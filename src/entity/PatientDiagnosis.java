@@ -11,12 +11,11 @@ public class PatientDiagnosis {
     public enum DiagnosisType{
         INFECTIOUS,
         CHRONIC,
-        SKINCONDITION,
-        MENTALHEALTH
+        SKINCONDITION
     }
     
     private String diagnosisID;
-    private Appointment appointment;
+    private MedicalAppointmentAccepted acceptedAppointment;
     private String presentIllness;
     private String bloodPressure;
     private String allergies;
@@ -24,9 +23,9 @@ public class PatientDiagnosis {
     private DiagnosisType type;
     private String medications;
     
-    public PatientDiagnosis(String diagnosisID, Appointment appointment, String presentIllness, String bloodPressure, String allergies, String diagnosis, DiagnosisType type, String medications){
+    public PatientDiagnosis(String diagnosisID, MedicalAppointmentAccepted acceptedAppointment, String presentIllness, String bloodPressure, String allergies, String diagnosis, DiagnosisType type, String medications){
         this.diagnosisID = diagnosisID;
-        this.appointment = appointment;
+        this.acceptedAppointment = acceptedAppointment;
         this.presentIllness = presentIllness;
         this.bloodPressure = bloodPressure;
         this.allergies = allergies;
@@ -47,12 +46,12 @@ public class PatientDiagnosis {
         return presentIllness;
     }
 
-    public Appointment getAppointment() {
-        return appointment;
+    public MedicalAppointmentAccepted getAcceptedAppointment() {
+        return acceptedAppointment;
     }
 
-    public void setAppointment(Appointment appointment) {
-        this.appointment = appointment;
+    public void setAcceptedAppointment(MedicalAppointmentAccepted acceptedAppointment) {
+        this.acceptedAppointment = acceptedAppointment;
     }
     
     public void setPresentIllness(String presentIllness) {
@@ -102,7 +101,7 @@ public class PatientDiagnosis {
     @Override
     public String toString() {
         return  "Diagnosis ID             :" + diagnosisID +
-                "\n Appointment           :" + appointment +
+                "\n Appointment           :" + acceptedAppointment +
                 "\n Present Illness       : " + presentIllness +
                 "\n Blood Pressure        : " + bloodPressure + 
                 "\n Allergies             : " + allergies +
