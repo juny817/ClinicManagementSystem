@@ -1084,7 +1084,7 @@ public class ClinicManagementSystem {
             choice = systemUI.getDoctorMenuChoice();
 
             switch (choice) {
-                case 0 -> {return;
+                case 0 -> { return;
                 }
                 case 1 ->
                     doctorRegistration();
@@ -1139,7 +1139,7 @@ public class ClinicManagementSystem {
             if (choice > 0 && choice <= doctorList.getNumberOfEntries()) {
                 int selection = systemUI.displayDoctorRecordMaintenanceMenu(doctorList.getData(choice - 1));
 
-                switch (choice) {
+                switch (selection) {
                     case 1 ->
                         updateDoctorRecord(choice - 1);
                     case 2 ->
