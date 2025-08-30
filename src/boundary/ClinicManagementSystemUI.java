@@ -235,8 +235,7 @@ public class ClinicManagementSystemUI {
         Helper.displayTitle();
         System.out.println("      Queuing Management");
     }
-       
-    
+
     // Patient Module - Queuing Management - Menu
     public int getQueuingManagementChoice(){
         int choice;
@@ -529,12 +528,58 @@ public class ClinicManagementSystemUI {
         return choice;
     }
 
-   //Medical Treatment Module
+    public int getSearchingChoice(){
+        System.out.println("0. Go Back");
+        System.out.println("1. Search patient by ID");
+        System.out.println("2. Select patient from list");
+        int choice = getChoice();
+        return choice;
+    }
+    
+    public int getPatientListChoice(){
+        System.out.print("Enter patient No. to select(0 - Go Back, A - Ascending Order, D - Descending Order): ");
+        while(true){
+            String input = scanner.nextLine().trim().toUpperCase();
+            switch(input) {
+                case "A" -> {
+                    return -1;
+                }
+                case "D" -> {
+                    return -2;
+                }
+                case "0" -> {
+                    return 0;
+                }
+                case "" ->{}
+                default -> {
+                    try {
+                        int choice = Integer.parseInt(input);
+                        if (choice < 0) {
+                            return -3;
+                        }
+                        return choice;
+                    } catch(NumberFormatException e) {
+                        return -3;
+                    }
+                }
+            }
+        }
+    }
+    
+    public String displaySearchPatientID(){
+        System.out.print("Enter patient ID (0 - Go Back): ");
+        String searchID = scanner.nextLine();
+        return searchID;
+    }
+    
+    // Patient Module - End
+    
+    //Medical Treatment Module
     public int getMedicalTreatmentMenuChoice(){
         int choice;
         
         Helper.displayTitle();
-        System.out.println("      Medical Treatment Management");
+        System.out.println(" Medical Treatment Management");
         System.out.println("0. Main Menu");
         System.out.println("1. Create Patient Diagnosis");
         System.out.println("2. Delete Latest Patient Diagnosis");
@@ -554,7 +599,7 @@ public class ClinicManagementSystemUI {
     
     public void diagosisRecord(String outputStr){
         Helper.displayTitle();
-        System.out.println("       Create Patient Diagosis");
+        System.out.println("    Create Patient Diagosis");
         listAcceptedAppointment(outputStr);
     }
     
@@ -692,10 +737,10 @@ public class ClinicManagementSystemUI {
         System.out.printf("%-20s: %s\n", "Medications", pd.getMedications());
     }
     
-     public int getMedicalTreatmentReportMenuChoice(){
+    public int getMedicalTreatmentReportMenuChoice(){
         int choice;
         Helper.displayTitle();
-        System.out.println("       Medical Treatment Report");
+        System.out.println("   Medical Treatment Report");
         System.out.println("0. Patient Management Menu");
         System.out.println("1. Diagnosis Type Report");
         System.out.println("2. Medical History Report");
@@ -709,28 +754,26 @@ public class ClinicManagementSystemUI {
         
         return choice;
     }
-     
-    
+  
     public void displayAllPatientDiagnosis(String outputString){
         Helper.displayTitle();
-        System.out.println("  Patient Diagnosis");
+        System.out.println("       Patient Diagnosis");
         System.out.print(outputString);
     }
-    
-    
+
     public void displayMedicalHistoryReport(String outputString){
         Helper.displayTitle();
-        System.out.println("  Medical History Report");
+        System.out.println("    Medical History Report");
         System.out.print(outputString);
     }
 
     public void displayDiagnosisTypeReport(String outputString){
         Helper.displayTitle();
-        System.out.println("  Diagnosis Type Report");
+        System.out.println("     Diagnosis Type Report");
         System.out.print(outputString);
     }
 
-
+    // Medical Treatment Module - End
     /*
     ==============================================
      */
@@ -739,52 +782,7 @@ public class ClinicManagementSystemUI {
     ==============================================
     */
     
-     public int getSearchingChoice(){
-        System.out.println("0. Go Back");
-        System.out.println("1. Search patient by ID");
-        System.out.println("2. Select patient from list");
-        int choice = getChoice();
-        return choice;
-    }
-    
-    public int getPatientListChoice(){
-        System.out.print("Enter patient No. to select(0 - Go Back, A - Ascending Order, D - Descending Order): ");
-        while(true){
-            String input = scanner.nextLine().trim().toUpperCase();
-            switch(input) {
-                case "A" -> {
-                    return -1;
-                }
-                case "D" -> {
-                    return -2;
-                }
-                case "0" -> {
-                    return 0;
-                }
-                case "" ->{}
-                default -> {
-                    try {
-                        int choice = Integer.parseInt(input);
-                        if (choice < 0) {
-                            return -3;
-                        }
-                        return choice;
-                    } catch(NumberFormatException e) {
-                        return -3;
-                    }
-                }
-            }
-        }
-    }
-    
-    public String displaySearchPatientID(){
-        System.out.print("Enter patient ID (0 - Go Back): ");
-        String searchID = scanner.nextLine();
-        return searchID;
-    }
-    
-    // Patient Module - End
-    
+    // Doctor Module
     
     public void displayAcceptAppointment() {//UI
         Helper.displayTitle();
@@ -798,7 +796,7 @@ public class ClinicManagementSystemUI {
         System.out.println("      Accepted Appointment");
         System.out.println(outputStr);
         if (!outputStr.isBlank()) {
-            System.out.println("Select completed appointment: ");
+            System.out.println("Select completed appointment(0 - back): ");
             choice = scanner.nextInt();
             scanner.nextLine();
         }
@@ -1081,8 +1079,6 @@ public class ClinicManagementSystemUI {
     public void displayDoctorReport(String reportOutput) {
         System.out.println(reportOutput);
     }
-    
-      
 
-
+    // Doctor Module - End
 }

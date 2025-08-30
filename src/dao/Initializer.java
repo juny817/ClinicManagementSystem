@@ -230,13 +230,12 @@ public class Initializer {
         diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(2),"Persistent Back Pain", "Normal", "None", "Muscle Strain", DiagnosisType.CHRONIC, "Muscle relaxants, Painkiller"));
         diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(3),"Cough, Sore Throat", "Normal", "None", "Laryngeal", DiagnosisType.INFECTIOUS, "Antibiotic, Painkiller"));
         diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(4),"Abnormal Blood Pressure", "High", "None", "High Cholesterol", DiagnosisType.CHRONIC, "Lipid-lowering Drugs (Statins)"));
-        diagnosisStack.push(new PatientDiagnosis("PD20250815-0003",medicalAppointmentAcceptedList.getEntry(5),"Abnormal Blood Sugar Level", "Normal", "None", "Diabetes", DiagnosisType.CHRONIC, "Antidiabetic Drug (Metforim)"));
+        
         medicalAppointmentAcceptedList.remove(0);
-        medicalAppointmentAcceptedList.remove(0);
-        medicalAppointmentAcceptedList.remove(0);
-        medicalAppointmentAcceptedList.remove(0);
-        medicalAppointmentAcceptedList.remove(0);
-        medicalAppointmentAcceptedList.remove(0);
+        medicalAppointmentAcceptedList.remove(1);
+        medicalAppointmentAcceptedList.remove(2);
+        medicalAppointmentAcceptedList.remove(3);
+        medicalAppointmentAcceptedList.remove(4);
         return diagnosisStack;
     }
             

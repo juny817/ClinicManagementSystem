@@ -35,16 +35,22 @@ import java.time.Period;
 public class ClinicManagementSystem {
     
     private final ClinicManagementSystemUI systemUI = new ClinicManagementSystemUI();
-    private ListInterface<Patient> patientList = new ArrayList<>();    
-    private QueueInterface<Appointment> medicalAppointmentQueue = new CircularLinkedQueue<>();
-    private QueueInterface<Appointment> consultationAppointmentQueue = new CircularLinkedQueue<>();
-    private StackInterface<PatientDiagnosis> diagnosisStack = new ArrayStack<>();
-    private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
-    private ListInterface<MedicalAppointmentAccepted> medicalAppointmentCompletedList = new ArrayList<>();
-    private final LocalDate today = LocalDate.now();
-    private StringBuilder sb = new StringBuilder();
+    
+    private ListInterface<Patient> patientList = new ArrayList<>();
     private ListInterface<MedicalAppointmentAccepted> medicalAppointmentAcceptedList = new ArrayList<>();
     private ListInterface<DutySchedule> schedules = new ArrayList<>();
+    private ListInterface<MedicalAppointmentAccepted> medicalAppointmentCompletedList = new ArrayList<>();
+    
+    private QueueInterface<Appointment> medicalAppointmentQueue = new CircularLinkedQueue<>();
+    private QueueInterface<Appointment> consultationAppointmentQueue = new CircularLinkedQueue<>();
+    
+    private StackInterface<PatientDiagnosis> diagnosisStack = new ArrayStack<>();
+    
+    private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
+    
+    private final LocalDate today = LocalDate.now();
+    
+    private StringBuilder sb = new StringBuilder();
     
     public ClinicManagementSystem(){
         patientList = Initializer.initializePatients();
@@ -57,6 +63,18 @@ public class ClinicManagementSystem {
         }
         diagnosisStack = Initializer.initializeDiagnosis(medicalAppointmentCompletedList);
         manageConsultation = new ManageConsultation(consultationAppointmentQueue, doctorList);
+        
+        schedules.add(new DutySchedule(LocalTime.parse("12:30"), doctorList.getData(0)));
+        schedules.add(new DutySchedule(LocalTime.parse("13:30"), doctorList.getData(0)));
+        schedules.add(new DutySchedule(LocalTime.parse("14:30"), doctorList.getData(0)));
+        schedules.add(new DutySchedule(LocalTime.parse("12:00"), doctorList.getData(1)));
+        schedules.add(new DutySchedule(LocalTime.parse("13:00"), doctorList.getData(1)));
+        schedules.add(new DutySchedule(LocalTime.parse("15:30"), doctorList.getData(2)));
+        schedules.add(new DutySchedule(LocalTime.parse("10:00"), doctorList.getData(3)));
+        schedules.add(new DutySchedule(LocalTime.parse("16:00"), doctorList.getData(4)));
+        schedules.add(new DutySchedule(LocalTime.parse("14:00"), doctorList.getData(5)));
+        schedules.add(new DutySchedule(LocalTime.parse("16:30"), doctorList.getData(5)));
+        
     }
     
     // System Start
@@ -660,6 +678,7 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
+    // Patient Module
     public String getPatientOutputString(boolean isAsc){
         Patient p;
         if (isAsc) {
@@ -678,6 +697,7 @@ public class ClinicManagementSystem {
         return outputStr;
     }
     
+    // Patient Module
     public double convertToPercent(int num, int ttl){
         return (double)(num * 100) / ttl;
     }
@@ -698,7 +718,7 @@ public class ClinicManagementSystem {
         } while (choice != 0);
     }
    
-    
+    // Medical Treatment Module
     public void createDiagnosis(){
         
         systemUI.diagosisRecord(getAppoinmentOutputString());
@@ -737,6 +757,7 @@ public class ClinicManagementSystem {
         
     }
     
+    // Medical Treatment Module
     public String getAppoinmentOutputString(){
         MedicalAppointmentAccepted a;
         for (int i = 0; i < medicalAppointmentCompletedList.getNumberOfEntries(); i++) {
@@ -750,6 +771,7 @@ public class ClinicManagementSystem {
         return outputStr;
     }
     
+    // Medical Treatment Module
     public void diagnosisDeletion(){
         if (diagnosisStack.isEmpty()) {
             System.out.println("No diagnosis records to delete.");
@@ -768,6 +790,7 @@ public class ClinicManagementSystem {
         deleteDiagnosis(); 
     }
     
+    // Medical Treatment Module
     public void deleteDiagnosis(){
         int choice;
         do{
@@ -785,6 +808,7 @@ public class ClinicManagementSystem {
         }while(choice != 1 && choice != 2);
     }
     
+    // Medical Treatment Module
     public void medicalTreatmentReportMenu(){
        int choice;
         do {
@@ -798,18 +822,22 @@ public class ClinicManagementSystem {
         } while (choice != 0);
     }
      
+    // Medical Treatment Module
     public void allPatientDiagnosis(){
         systemUI.displayAllPatientDiagnosis(getAllPatientDiagnosis());
     }
     
+    // Medical Treatment Module
     public void medicalHistoryReport(){
          systemUI.displayMedicalHistoryReport(getMedicalHistoryReport());
     }
     
+    // Medical Treatment Module
     public void diagnosisTypeReport(){
          systemUI.displayDiagnosisTypeReport(getDiagnosisTypeReport());
     }
     
+    // Medical Treatment Module
     public String getAllPatientDiagnosis(){
         if (diagnosisStack.isEmpty()) {
             return "No diagnosis records found.";
@@ -832,6 +860,7 @@ public class ClinicManagementSystem {
         return localBuilder.toString();
     }
     
+    // Medical Treatment Module
     public String getMedicalHistoryReport(){
         String outputString = "";
         
@@ -898,6 +927,7 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
+    // Medical Treatment Module
     public String getDiagnosisTypeReport(){
         String outputString = "";
         
@@ -942,23 +972,23 @@ public class ClinicManagementSystem {
     ================================================================
     */
 
+    // Consultation Module
     private ManageConsultation manageConsultation;
 
+    // Consultation Module
     private void runConsultationModule() {  
         ManageConsultationUI consultationUI = new ManageConsultationUI(manageConsultation);
         consultationUI.start();
     }
     
-    public static void main(String[] args){
-        ClinicManagementSystem system = new ClinicManagementSystem();
-        system.runSystem();
-    }
-    
+    // Consultation Module
     public Appointment getMedicalAppointmentFront(){
         Appointment a = medicalAppointmentQueue.getFront();
         return a;
     }
-     public void acceptAppointment() {//CTRL
+    
+    // Consultation Module
+    public void acceptAppointment() {//CTRL
         Doctor d = selectDoctor(getDoctorOutputString());
         systemUI.displayAcceptAppointment();
         Appointment a = returnFrontAppointmentQueue();
@@ -986,7 +1016,8 @@ public class ClinicManagementSystem {
 
     }
      
-     public void updateAcceptedAppointment(){
+    // Consultation Module
+    public void updateAcceptedAppointment(){
          
          for (int i = 0; i < medicalAppointmentAcceptedList.getNumberOfEntries(); i++) {
              sb.append(String.format("%d. Appointment ID: %s Doctor Name: %s%n",
@@ -1015,13 +1046,17 @@ public class ClinicManagementSystem {
         }
      }
      
+    // Consultation Module
     public Appointment returnFrontAppointmentQueue() {//Ctrl
         return medicalAppointmentQueue.getFront();
     }
      
+    // Consultation Module - End
+    
+    // Doctor Module
     public String schedulesTimeOutputString() {
         sb.setLength(0);
-        sb.append("\nCurrent Duty Schedules:");
+        sb.append("\nCurrent Duty Schedules:\n");
         for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
             sb.append(String.format("%d. Time: %s\tDoctor: %s%n",
                     i + 1,
@@ -1033,7 +1068,8 @@ public class ClinicManagementSystem {
         return outputString;
     }
     
-     public void addDutySchedule() { //ctrl
+    // Doctor Module
+    public void addDutySchedule() { //ctrl
 
         String scheduleOutput = schedulesTimeOutputString();
         int choice = systemUI.displayTodayDateAndTimeUI(scheduleOutput);
@@ -1054,7 +1090,8 @@ public class ClinicManagementSystem {
 
     }
      
-      public String getDoctorOutputString() { //Control
+    // Doctor Module
+    public String getDoctorOutputString() { //Control
         Doctor d;
         for (int i = 0; i < doctorList.getNumberOfEntries(); i++) {
             d = doctorList.getData(i);
@@ -1066,7 +1103,8 @@ public class ClinicManagementSystem {
         return outputStr;
     }
       
-      public Doctor selectDoctor(String outputString){
+    // Doctor Module
+    public Doctor selectDoctor(String outputString){
         int doctorSelect = systemUI.getSelectDoctor(outputString);
         try {
             if (doctorSelect > 0 || doctorSelect < doctorList.getNumberOfEntries()) {
@@ -1078,13 +1116,17 @@ public class ClinicManagementSystem {
         return null;
         
     }
+    
+    // Doctor Module
     public void runDoctorModule() { //Control
         int choice;
         do {
             choice = systemUI.getDoctorMenuChoice();
 
             switch (choice) {
-                case 0 -> { return;
+
+                case 0 -> {
+                    return;
                 }
                 case 1 ->
                     doctorRegistration();
@@ -1102,11 +1144,11 @@ public class ClinicManagementSystem {
                     doctorSummaryReport();
                 default ->
                     Helper.displayInvalidChoiceMessage();
-
             }
         } while (choice != 0);
     }
     
+    // Doctor Module
     public void doctorRegistration() { //Control
         Doctor d = systemUI.inputDoctorDetails();
 
@@ -1128,6 +1170,8 @@ public class ClinicManagementSystem {
             }
         }
     }
+    
+    // Doctor Module
     public void doctorRecordMaintenance() { //control
         int choice;
         while (true) {
@@ -1152,6 +1196,7 @@ public class ClinicManagementSystem {
         }
     }
     
+    // Doctor Module
     private void deleteDoctorRecord(int i) { //Control
         int choice;
         do {
@@ -1170,6 +1215,7 @@ public class ClinicManagementSystem {
         } while (choice != 1 && choice != 2);
     }
     
+    // Doctor Module
     private void updateDoctorRecord(int i) { //Control
         Doctor d = systemUI.inputUpdateDoctorRecord(doctorList.getData(i));
         systemUI.previewUpdateDoctorRecord(d);
@@ -1194,13 +1240,14 @@ public class ClinicManagementSystem {
 
     }
     
+    // Doctor Module
     public void checkDoctorAvailable() { //Ctrl
         String doctorName = systemUI.displayDoctorAvailable();
         String doctorListName;
         for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
             doctorListName = schedules.getEntry(i).getDoctor().getName();
             if (doctorListName.equals(doctorName)) {
-                System.out.println("\n" + i + 1 + ". " + schedules.getEntry(i).getTimeDuty());
+                System.out.println("\n" + (i + 1) + ". " + schedules.getEntry(i).getTimeDuty());
 
             } else {
                 System.out.println("Duty for the doctor not found.");
@@ -1209,6 +1256,7 @@ public class ClinicManagementSystem {
         }
     }
     
+    // Doctor Module
     private String reportDoctor() {
     int[] freq = new int[doctorList.getNumberOfEntries()];
 
@@ -1237,11 +1285,13 @@ public class ClinicManagementSystem {
     return output;
 }
 
+    // Doctor Module
     public void reportDutyDoctor(){
         String reportString = reportDoctor();
         systemUI.displayDoctorReport(reportString);
     }
     
+    // Doctor Module
     private String reportDoctorSummary() {
         int totalDoctors = doctorList.getNumberOfEntries();
         int totalDuties = schedules.getNumberOfEntries();
@@ -1255,8 +1305,16 @@ public class ClinicManagementSystem {
         return sb.toString();
     }
 
+    // Doctor Module
     public void doctorSummaryReport() {
         String reportOutput = reportDoctorSummary();
         System.out.println(reportOutput);
+    }
+    
+    // Doctor Module - End
+    
+    public static void main(String[] args){
+        ClinicManagementSystem system = new ClinicManagementSystem();
+        system.runSystem();
     }
 }
