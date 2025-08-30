@@ -982,7 +982,7 @@ public class ClinicManagementSystem {
         }
 
     }
-     
+    
     public Appointment returnFrontAppointmentQueue() {//Ctrl
         return medicalAppointmentQueue.getFront();
     }
