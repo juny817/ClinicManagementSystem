@@ -40,10 +40,10 @@ public class ClinicManagementSystem {
     private QueueInterface<Appointment> consultationAppointmentQueue = new CircularLinkedQueue<>();
     private StackInterface<PatientDiagnosis> diagnosisStack = new ArrayStack<>();
     private SortedListInterface<Doctor> doctorList = new SortedLinkedList<>();
-    private ListInterface<MedicalAppointmentAccepted> medicalAppointmentAcceptedList = new ArrayList<>();
+    private ListInterface<MedicalAppointmentAccepted> medicalAppointmentCompletedList = new ArrayList<>();
     private final LocalDate today = LocalDate.now();
     private StringBuilder sb = new StringBuilder();
-    private QueueInterface<Appointment> medicalTreatmentList = new CircularLinkedQueue<>();
+    private ListInterface<MedicalAppointmentAccepted> medicalAppointmentAcceptedList = new ArrayList<>();
     private ListInterface<DutySchedule> schedules = new ArrayList<>();
     
     public ClinicManagementSystem(){
@@ -52,11 +52,11 @@ public class ClinicManagementSystem {
         consultationAppointmentQueue = Initializer.initializeConsultationAppointments(patientList);
         doctorList = Initializer.initializeDoctor();
         medicalAppointmentAcceptedList = Initializer.initiallizeAcceptedMedicalAppointment(doctorList, medicalAppointmentQueue);
-        diagnosisStack = Initializer.initializeDiagnosis(medicalAppointmentAcceptedList);
+        for (int i = 0; i < 5; i++) {
+            medicalAppointmentCompletedList.add(medicalAppointmentAcceptedList.remove(i));
+        }
+        diagnosisStack = Initializer.initializeDiagnosis(medicalAppointmentCompletedList);
         manageConsultation = new ManageConsultation(consultationAppointmentQueue, doctorList);
-      //  Initializer.initializeDoctorAppointment(doctorList, medicalAppointmentQueue);
-
-
     }
     
     // System Start
@@ -705,8 +705,9 @@ public class ClinicManagementSystem {
         int choice;
         while(true) {
             int selection = systemUI.getAppoinmentListChoice();        
-            if (selection > 0 && selection <= medicalAppointmentAcceptedList.getNumberOfEntries()) {
-                MedicalAppointmentAccepted a = medicalAppointmentAcceptedList.getEntry(selection - 1);
+            if (selection > 0 && selection <= medicalAppointmentCompletedList.getNumberOfEntries()) {
+                
+                MedicalAppointmentAccepted a = medicalAppointmentCompletedList.getEntry(selection - 1);
                 
                 PatientDiagnosis pd = systemUI.inputDiagnosisRecord(a);
                 systemUI.printPatientDiagnosisDetails(pd);
@@ -715,7 +716,7 @@ public class ClinicManagementSystem {
                     case 1 -> {
                         pd.setDiagnosisID(systemUI.generateDiagnosisID());
                         diagnosisStack.push(pd);
-                        medicalAppointmentAcceptedList.remove(selection - 1);
+                        medicalAppointmentCompletedList.remove(selection - 1);
                         Helper.displaySuccessfulMessage();
                         return;
                     }
@@ -738,8 +739,8 @@ public class ClinicManagementSystem {
     
     public String getAppoinmentOutputString(){
         MedicalAppointmentAccepted a;
-        for (int i = 0; i < medicalAppointmentAcceptedList.getNumberOfEntries(); i++) {
-            a = medicalAppointmentAcceptedList.getEntry(i);
+        for (int i = 0; i < medicalAppointmentCompletedList.getNumberOfEntries(); i++) {
+            a = medicalAppointmentCompletedList.getEntry(i);
             sb.append(String.format("%-4s %-14s %-20s %-20s %-20s %-20s %-20s %-15s%n", 
      (i + 1) + ".", a.getAppointment().getAppointmentId(), a.getAppointment().getPatient().getName(), a.getDoctor().getName(), a.getAppointment().getAppointmentDate(), 
      a.getAppointment().getAppointmentTime(), a.getAppointment().getType(), a.getAppointment().getPurpose()));
@@ -963,12 +964,14 @@ public class ClinicManagementSystem {
         Appointment a = returnFrontAppointmentQueue();
         System.out.println(a);
 
-        System.out.println("Do you want to accept this appointment?");
+        System.out.println("Do you want to accept this appointment(0 - back, 1 - accept, 2 - reject)?");
         int choice = systemUI.getChoice();
         switch (choice) {
+            case 0 -> {
+                return;
+            }
             case 1 -> {
                 Appointment ma = medicalAppointmentQueue.dequeue();
-                ma.setStatus(Appointment.AppointmentStatus.COMPLETED);
                 medicalAppointmentAcceptedList.add(new MedicalAppointmentAccepted(d, ma));
             }
 
@@ -982,7 +985,36 @@ public class ClinicManagementSystem {
         }
 
     }
-    
+     
+     public void updateAcceptedAppointment(){
+         
+         for (int i = 0; i < medicalAppointmentAcceptedList.getNumberOfEntries(); i++) {
+             sb.append(String.format("%d. Appointment ID: %s Doctor Name: %s%n",
+                    i + 1,
+                    medicalAppointmentAcceptedList.getEntry(i).getAppointment().getAppointmentId(),
+                    medicalAppointmentAcceptedList.getEntry(i).getDoctor().getName()));
+         }
+         
+        String outputStr = sb.toString();
+        sb.setLength(0);
+        int selection = systemUI.displayUpdateAcceptedAppointment(outputStr);
+         if (selection == 0 || selection - 1 >= medicalAppointmentAcceptedList.getNumberOfEntries()) {
+             return;
+         }
+        System.out.println("Appointment completed(1 - yes, 2 - no)?");
+        int choice = systemUI.getChoice();
+        switch (choice) {
+            case 1 -> {
+                medicalAppointmentCompletedList.add(medicalAppointmentAcceptedList.remove(selection - 1));
+            }
+            case 2 -> {
+                return;
+            }
+            default ->
+                Helper.displayInvalidChoiceMessage();
+        }
+     }
+     
     public Appointment returnFrontAppointmentQueue() {//Ctrl
         return medicalAppointmentQueue.getFront();
     }
@@ -1063,10 +1095,10 @@ public class ClinicManagementSystem {
                 case 4 ->
                     checkDoctorAvailable();
                 case 5 ->acceptAppointment();
-                    
-                case 6 ->
+                case 6 ->updateAcceptedAppointment();
+                case 7 ->
                     reportDutyDoctor();
-                case 7->
+                case 8->
                     doctorSummaryReport();
                 default ->
                     Helper.displayInvalidChoiceMessage();
@@ -1168,7 +1200,7 @@ public class ClinicManagementSystem {
         for (int i = 0; i < schedules.getNumberOfEntries(); i++) {
             doctorListName = schedules.getEntry(i).getDoctor().getName();
             if (doctorListName.equals(doctorName)) {
-                System.out.println("\n" + i + 1 + "." + schedules.getEntry(i).getTimeDuty());
+                System.out.println("\n" + i + 1 + ". " + schedules.getEntry(i).getTimeDuty());
 
             } else {
                 System.out.println("Duty for the doctor not found.");

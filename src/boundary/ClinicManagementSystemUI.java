@@ -46,7 +46,6 @@ public class ClinicManagementSystemUI {
         System.out.println("2. Doctor Management");
         System.out.println("3. Consultant Management");
         System.out.println("4. Medical Treatment Management");
-        System.out.println("5. Pharmacy Management");
         System.out.print("Enter choice: ");
         try{
             choice = scanner.nextInt();
@@ -790,8 +789,26 @@ public class ClinicManagementSystemUI {
     public void displayAcceptAppointment() {//UI
         Helper.displayTitle();
         System.out.println("      Appointment Queue");
-        System.out.println("Medical Appointment Queue");
+        System.out.println("Now Serving");
     }
+    
+    public int displayUpdateAcceptedAppointment(String outputStr) {//UI
+        int choice;
+        Helper.displayTitle();
+        System.out.println("      Accepted Appointment");
+        System.out.println(outputStr);
+        if (!outputStr.isBlank()) {
+            System.out.println("Select completed appointment: ");
+            choice = scanner.nextInt();
+            scanner.nextLine();
+        }
+        else{
+            System.out.println("No accepted appointment");
+            return 0;
+        }
+        return choice;
+    }
+    
     public int getSelectDoctor(String outputString) { //UI
         listAllDoctor(outputString);
         System.out.println("Select Doctor :");
@@ -843,8 +860,9 @@ public class ClinicManagementSystemUI {
         System.out.println("3. Duty Schedules ");
         System.out.println("4. Track Availability ");
         System.out.println("5. Accept Appointment");
-        System.out.println("6. Duty Frequency Report");
-        System.out.println("7. Doctor Duty Summary Statistics");
+        System.out.println("6. Update Accepted Appointment Status");
+        System.out.println("7. Duty Frequency Report");
+        System.out.println("8. Doctor Duty Summary Statistics");
         System.out.println("Enter Choice:");
         try {
             choice = scanner.nextInt();

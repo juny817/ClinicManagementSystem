@@ -35,11 +35,6 @@ public class ManageConsultation {
 
     public ManageConsultation(QueueInterface<Appointment> consultationAppointmentQueue, SortedListInterface<Doctor> doctorList) { 
         this.consultations = new SortedArrayList<>();
-        
-        SortedListInterface<Doctor> initializedDoctors = Initializer.initializeDoctor();
-        for (int i = 0; i < initializedDoctors.getNumberOfEntries(); i++) {
-            doctorList.add(initializedDoctors.getData(i));
-        }
       
         Consultation c1 = new Consultation("C1", consultationAppointmentQueue.dequeue(), doctorList.getData(0), "Depression");
         Consultation c2 = new Consultation("C2", consultationAppointmentQueue.dequeue(), doctorList.getData(1), "Anxiety Disorders");
